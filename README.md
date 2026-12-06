@@ -1,1 +1,1 @@
-# CryptCoin-P2P 
+# CryptCoin-P2P
