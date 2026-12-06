@@ -1,119 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CryptCoin P2P - Sole Vendor</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CryptCoin P2P - Secure</title>
 <style>
-:root{--yellow:#fcd535;--dark:#0b0e11;--card:#1e2329;--green:#0ecb81;--red:#f6465d;--text:#eaecef;--muted:#848e9c}
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:var(--dark);color:var(--text);padding-bottom:90px}
-.header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--card);position:sticky;top:0;z-index:10}
-.logo{font-weight:900;font-size:20px}.logo span{color:var(--yellow)}
-.badge{background:var(--yellow);color:#000;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800}
-.balance-card{background:linear-gradient(135deg,#1e2329,#2b3139);margin:12px;border-radius:16px;padding:16px;border:1px solid #2b3139}
-.small{color:var(--muted);font-size:12px}.big{font-size:26px;font-weight:800;margin:6px 0}
-.row{display:flex;gap:10px;margin-top:10px}.pill{flex:1;background:#2b3139;padding:10px;border-radius:10px;text-align:center}
-.pill b{display:block;font-size:15px}.pill span{font-size:11px;color:var(--muted)}
-.tabs{display:flex;background:var(--card);margin:12px;border-radius:12px;padding:4px}
-.tab{flex:1;text-align:center;padding:11px;border-radius:8px;font-weight:800;cursor:pointer;color:var(--muted)}
-.tab.active{background:var(--yellow);color:#000}
-.market{margin:12px}
-.ad{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #2b3139}
-.ad-top{display:flex;justify-content:space-between;align-items:center}
-.avatar{width:32px;height:32px;background:var(--yellow);color:#000;border-radius:50%;display:grid;place-items:center;font-weight:800}
-.price{font-size:18px;font-weight:800}
-.btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
-.btn-buy{background:var(--green);color:#fff}.btn-sell{background:var(--red);color:#fff}
-.btn-yellow{background:var(--yellow);color:#000}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:20;padding:16px}
-.modal.show{display:grid}
-.modal-box{background:#1e2329;border-radius:16px;padding:18px;width:100%;max-width:390px}
-.input{width:100%;padding:12px;background:#2b3139;border:1px solid #474d57;border-radius:8px;color:#fff;margin:8px 0}
-.profit-box{background:#112a18;border:1px solid var(--green);border-radius:10px;padding:10px;margin-top:10px;font-size:12px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #2b3139}
-.nav-item{text-align:center;color:var(--muted);font-size:11px;cursor:pointer}.nav-item.active{color:var(--yellow)}
-.calc{margin:12px;background:var(--card);border-radius:14px;padding:14px}
-</style>
-</head>
-<body>
-<div class="header">
-<div class="logo">CryptCoin <span>P2P</span></div>
-<div style="display:flex;gap:8px;align-items:center"><div class="badge" id="stockBadge">STOCK: 500 USDT</div><div onclick="openAdmin()">⚙️ Admin</div></div>
-</div>
-<div class="balance-card">
-<div class="small">Customer Balance</div>
-<div class="big" id="userUSDT">0.00 USDT</div>
-<div class="row">
-<div class="pill"><b id="totalTrades">0</b><span>Trades</span></div>
-<div class="pill"><b id="myProfit">₦0</b><span>Your Profit</span></div>
-<div class="pill"><b id="rateDisplay">₦1,660</b><span>Rate</span></div>
-</div>
-<div class="profit-box">💰 Sole Vendor: You earn ₦<span id="spread">30</span>/USDT! 100 USDT = ₦<span id="spreadEx">3,000</span> profit!</div>
-</div>
-<div class="tabs"><div class="tab active" onclick="switchTab('buy')">BUY USDT</div><div class="tab" onclick="switchTab('sell')">SELL USDT</div></div>
-<div class="market" id="market"></div>
-<div class="calc"><div class="small">Calculator</div><input class="input" id="calcInput" type="number" placeholder="Enter USDT e.g 100" oninput="calc()"><div style="display:flex;justify-content:space-between;margin-top:6px"><span class="small">You Pay:</span><b id="calcOut">₦0</b></div></div>
-
-<div class="modal" id="tradeModal"><div class="modal-box">
-<div style="display:flex;justify-content:space-between"><b id="modalTitle">Buy USDT</b><span onclick="closeModal()">✕</span></div>
-<div class="small" id="modalRate"></div>
-<input class="input" id="tradeAmount" type="number" placeholder="How many USDT?" oninput="updateTotal()">
-<div style="display:flex;justify-content:space-between"><span class="small">Total:</span><b id="totalNaira">₦0</b></div>
-<div class="small" id="bankInfo" style="margin-top:10px;background:#2b3139;padding:8px;border-radius:8px"></div>
-<button class="btn btn-buy" id="confirmBtn" onclick="confirmTrade()">Confirm</button>
-</div></div>
-
-<div class="modal" id="adminModal"><div class="modal-box" style="max-height:82vh;overflow:auto">
-<div style="display:flex;justify-content:space-between"><b>🔐 Admin - Profit Center</b><span onclick="closeAdmin()">✕</span></div>
-<div class="row"><div class="pill"><b id="adminStock">500 USDT</b><span>Stock</span></div><div class="pill"><b id="adminProfit">₦0</b><span>Total Profit</span></div></div>
-<div style="display:flex;gap:8px"><input class="input" id="buyRate" type="number" value="1660"><input class="input" id="sellRate" type="number" value="1630"></div>
-<input class="input" id="adminStockInput" type="number" placeholder="Update Stock">
-<input class="input" id="bankDetails" placeholder="Your Bank: Opay 123...">
-<button class="btn btn-yellow" onclick="saveAdmin()">Save Settings</button>
-<hr style="margin:12px 0;border-color:#2b3139">
-<b>Pending Orders</b><div id="ordersList" style="margin-top:8px"></div>
-</div></div>
-
+:root{--y:#fcd535;--d:#0b0e11;--c:#1e2329;--c2:#2b3139;--g:#0ecb81;--r:#f6465d;--t:#eaecef;--m:#848e9c}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:var(--d);color:var(--t);padding-bottom:85px}
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--c);position:sticky;top:0;z-index:10}
+.logo{font-weight:900}.logo span{color:var(--y)}.badge{background:var(--y);color:#000;padding:4px 8px;border-radius:10px;font-size:11px;font-weight:800}
+.card{background:var(--c);border-radius:14px;padding:14px;margin:10px;border:1px solid var(--c2)}
+.small{color:var(--m);font-size:11px}.big{font-size:22px;font-weight:800}.row{display:flex;gap:8px}.pill{flex:1;background:var(--c2);padding:8px;border-radius:10px;text-align:center}
+.tabs{display:flex;background:var(--c);margin:10px;border-radius:10px;padding:3px}.tab{flex:1;padding:10px;text-align:center;border-radius:8px;font-weight:800;color:var(--m);cursor:pointer}.tab.active{background:var(--y);color:#000}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}.btn-y{background:var(--y);color:#000}.btn-g{background:var(--g);color:#fff}.btn-r{background:var(--r);color:#fff}
+.input{width:100%;padding:11px;background:var(--c2);border:1px solid #444;border-radius:8px;color:#fff;margin:6px 0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid var(--c2)}
+.nav-i{text-align:center;color:var(--m);font-size:10px;cursor:pointer}.nav-i.active{color:var(--y)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:30;padding:14px}.modal.show{display:grid}.modal-box{background:var(--c);border-radius:16px;padding:16px;width:100%;max-width:400px;max-height:88vh;overflow:auto}
+.proof-img{width:100%;border-radius:8px;margin-top:6px;max-height:200px;object-fit:cover}
+</style></head><body>
+<div class="header"><div class="logo">CryptCoin <span>P2P</span></div><div style="display:flex;gap:8px"><div class="badge" id="stockB">500 USDT</div><div onclick="openM('adminM')" style="font-size:12px">⚙️ Admin</div></div></div>
+<div id="home"><div class="card"><div class="small">Live Prices - Fee Hidden 2% Inside Rate</div><div id="liveP" style="margin-top:6px"><div class="small">Loading...</div></div><div class="small" style="margin-top:8px">Your Rate: <b id="rateH">₦1,660</b> (includes hidden 2%)</div></div>
+<div class="card"><div class="row"><div class="pill"><b id="usdtBal">0.00</b><span>USDT</span></div><div class="pill"><b id="profitBal">₦0</b><span>Profit (Hidden)</span></div><div class="pill"><b id="rateNow">₦1,660</b><span>Rate</span></div></div></div>
+<div class="tabs"><div class="tab active" id="tb-buy" onclick="setT('buy')">BUY USDT</div><div class="tab" id="tb-sell" onclick="setT('sell')">SELL USDT</div></div><div id="market" style="margin:10px"></div>
+<div class="card"><b>Naira Conversion (No Fee Shown)</b><input class="input" id="calcU" type="number" placeholder="USDT e.g 100" oninput="doCalc()"><div style="display:flex;justify-content:space-between"><span class="small">You Pay</span><b id="calcOut">₦0</b></div><div class="small">*Best rate, no extra charges</div></div></div>
+<div id="wallet" style="display:none"><div class="card"><b>Wallet</b><div class="big" id="wUSDT">0.00 USDT</div><div class="small" id="wN">≈ ₦0</div></div><div class="card"><b>Admin Profit Wallet (Hidden 2%)</b><div class="big" id="adminPW" style="color:var(--g)">₦0</div><button class="btn btn-y" onclick="withdrawProfit()">Withdraw Profit</button></div><div class="card"><b>Payment Methods</b><div id="payList"></div><input class="input" id="newBank" placeholder="Add bank"><button class="btn btn-y" onclick="addBank()">Add Bank</button></div><<div id="orders" style="display:none"><div class="card"><b>📋 My Orders & Proofs</b><div id="orderHist" style="margin-top:8px"></div></div></div><div id="invite" style="display:none"><div class="card" style="text-align:center"><b>Invite Friends ₦500</b><div class="small" id="refLink" style="background:var(--c2);padding:8px;border-radius:8px;margin:8px 0">https://sharpnetwork123.github.io/CryptCoin-P2P/?ref=USER</div><button class="btn btn-y" onclick="copyRef()">Copy Link</button></div></div>
+<div id="profile" style="display:none"><div class="card"><b>Login</b><input class="input" id="email" placeholder="Email/Phone"><input class="input" id="pass" type="password" placeholder="Password"><button class="btn btn-y" onclick="login()">Login / Register</button></div><div class="card"><b>🤖 AI Support</b><div id="chatBox" style="max-height:180px;overflow:auto"><div style="background:var(--c2);padding:8px;border-radius:8px;margin:6px 0;font-size:13px">Hi! Ask about buying, fees, PIN.</div></div><div style="display:flex;gap:6px"><input class="input" id="chatIn" placeholder="Ask..." style="margin:0"><button class="btn btn-y" style="width:70px;margin:0" onclick="sendChat()">Send</button></div></div></div>
+<div class="modal" id="tradeM"><div class="modal-box"><div style="display:flex;justify-content:space-between"><b id="tradeTitle">Buy</b><span onclick="closeM('tradeM')">✕</span></div><div class="small" id="tradeRate"></div><input class="input" id="tradeAmt" type="number" placeholder="USDT amount" oninput="calcT()"><div style="display:flex;justify-content:space-between"><span class="small">Total</span><b id="tradeTotal">₦0</b></div><div class="small" id="tradeBank" style="background:var(--c2);padding:8px;border-radius:8px;margin-top:8px"></div><label class="small" style="margin-top:10px;display:block;font-weight:700">📤 Upload Payment Proof *Required</label><input class="input" id="proofFile" type="file" accept="image/*" onchange="previewProof(this)"><img id="proofPrev" class="proof-img" style="display:none"><div class="small" style="margin-top:6px;color:var(--y)">* Order will not submit without proof</div><button class="btn btn-g" id="tradeBtn" onclick="submitOrder()">Submit Order with Proof</button></div></div>
+<div class="modal" id="pinM"><div class="modal-box"><b>🔐 Enter Release PIN</b><div class="small">Only admin knows PIN. Default: 1234</div><input class="input" id="pinInput" type="password" placeholder="Enter PIN" maxlength="6"><button class="btn btn-y" onclick="confirmPinRelease()">Release Coin</button><button class="btn" style="background:var(--c2);color:var(--t)" onclick="closeM('pinM')">Cancel</button></div></div>
+<div class="modal" id="adminM"><div class="modal-box"><div style="display:flex;justify-content:space-between"><b>🔐 Admin - Secure</b><span onclick="closeM('adminM')">✕</span></div><div class="row"><div class="pill"><b id="aStock">500</b><span>Stock</span></div><div class="pill"><b id="aProfit">₦0</b><span>Profit (2% hidden)</span></div></div><label class="small">Buy Rate (includes 2% hidden)</label><input class="input" id="aBuy" type="number"><label class="small">Sell Rate</label><input class="input" id="aSell" type="number"><label class="small">Stock</label><input class="input" id="aStockIn" type="number"><label class="small">Bank</label><input class="input" id="aBank"><label class="small">🔐 Set Release PIN</label><input class="input" id="aPin" type="password" placeholder="1234" maxlength="6"><button class="btn btn-y" onclick="saveAdmin()">Save All</button><hr style="margin:10px 0;border-color:var(--c2)"><b>Pending Orders (Need PIN)</b><div id="aOrders" style="margin-top:8px"></div></div></div>
+<div class="nav"><div class="nav-i active" onclick="go('home')">🏠<br>Home</div><div class="nav-i" onclick="go('wallet')">💼<br>Wallet</div><div class="nav-i" onclick="go('orders')">📋<br>Orders</div><div class="nav-i" onclick="go('invite')">👥<br>Invite</div><div class="nav-i" onclick="go('profile')">👤<br>Profile</div></div>
 <script>
-let state = JSON.parse(localStorage.getItem('cryptcoin_state')||'{}');
-if(!state.stock) state={stock:500, buyRate:1660, sellRate:1630, profit:0, bank:"Opay 806xxxxxxx - CryptCoin Vendor", orders:[], userUSDT:0, trades:0};
-let currentType='buy';
-function save(){localStorage.setItem('cryptcoin_state',JSON.stringify(state)); render();}
-function switchTab(t){currentType=t; document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('active',(t==='buy'&&i===0)||(t==='sell'&&i===1))}); render();}
-function render(){
-document.getElementById('stockBadge').innerText=`STOCK: ${state.stock} USDT`;
-document.getElementById('adminStock').innerText=`${state.stock} USDT`;
-document.getElementById('adminProfit').innerText=`₦${state.profit.toLocaleString()}`;
-document.getElementById('adminStockInput').value=state.stock;
-document.getElementById('buyRate').value=state.buyRate;
-document.getElementById('sellRate').value=state.sellRate;
-document.getElementById('bankDetails').value=state.bank;
-document.getElementById('rateDisplay').innerText=`₦${state.buyRate.toLocaleString()}`;
-document.getElementById('userUSDT').innerText=`${state.userUSDT.toFixed(2)} USDT`;
-document.getElementById('totalTrades').innerText=state.trades;
-document.getElementById('myProfit').innerText=`₦${state.profit.toLocaleString()}`;
-document.getElementById('spread').innerText=state.buyRate-state.sellRate;
-document.getElementById('spreadEx').innerText=((state.buyRate-state.sellRate)*100).toLocaleString();
-let market=document.getElementById('market');
-if(currentType==='buy'){
-market.innerHTML=`<div class="ad"><div class="ad-top"><div style="display:flex;gap:8px;align-items:center"><div class="avatar">C</div><div><b>CryptCoin Vendor (YOU)</b><div class="small">Stock: ${state.stock} USDT</div></div></div><div style="text-align:right"><div class="price">₦${state.buyRate}</div></div></div><div class="small">Limit: ₦5,000 - ₦${(state.stock*state.buyRate).toLocaleString()}</div><button class="btn btn-buy" onclick="openTrade()">BUY USDT FROM VENDOR</button></div>`;
-}else{
-market.innerHTML=`<div class="ad"><div class="ad-top"><div style="display:flex;gap:8px;align-items:center"><div class="avatar">C</div><div><b>CryptCoin Vendor Buys</b></div></div><div style="text-align:right"><div class="price">₦${state.sellRate}</div></div></div><div class="small">You sell USDT, you get Naira</div><button class="btn btn-sell" onclick="openTrade()">SELL USDT TO VENDOR</button></div>`;
-}
-renderOrders();
-}
-function openTrade(){document.getElementById('tradeModal').classList.add('show');document.getElementById('modalTitle').innerText=currentType==='buy'?'Buy USDT':'Sell USDT';document.getElementById('modalRate').innerText=`Rate: ₦${currentType==='buy'?state.buyRate:state.sellRate} / $1`;document.getElementById('bankInfo').innerHTML=`Bank: <b>${state.bank}</b>`;updateTotal();}
-function closeModal(){document.getElementById('tradeModal').classList.remove('show');}
-function updateTotal(){let amt=parseFloat(document.getElementById('tradeAmount').value)||0; let rate=currentType==='buy'?state.buyRate:state.sellRate; document.getElementById('totalNaira').innerText=`₦${(amt*rate).toLocaleString()}`;}
-function confirmTrade(){let amt=parseFloat(document.getElementById('tradeAmount').value)||0; if(!amt) return alert('Enter amount'); if(currentType==='buy' && amt>state.stock) return alert('Stock not enough'); let order={id:Date.now(), type:currentType, amount:amt, rate:currentType==='buy'?state.buyRate:state.sellRate, total:amt*(currentType==='buy'?state.buyRate:state.sellRate), status:'pending', time:new Date().toLocaleString()}; state.orders.unshift(order); if(currentType==='buy'){state.stock-=amt; state.profit+=amt*(state.buyRate-state.sellRate); state.userUSDT+=amt;} else {state.stock+=amt;} state.trades++; save(); closeModal(); alert('Order placed! Check Admin to confirm.');}
-function openAdmin(){document.getElementById('adminModal').classList.add('show'); renderOrders();}
-function closeAdmin(){document.getElementById('adminModal').classList.remove('show');}
-function saveAdmin(){state.buyRate=parseFloat(document.getElementById('buyRate').value)||state.buyRate; state.sellRate=parseFloat(document.getElementById('sellRate').value)||state.sellRate; state.stock=parseFloat(document.getElementById('adminStockInput').value)||state.stock; state.bank=document.getElementById('bankDetails').value||state.bank; save(); alert('Saved!');}
-function renderOrders(){let list=document.getElementById('ordersList'); if(!state.orders.length){list.innerHTML='<div class="small">No orders yet</div>'; return;} list.innerHTML=state.orders.map(o=>`<div style="background:#2b3139;padding:8px;border-radius:8px;margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b>${o.type.toUpperCase()} ${o.amount} USDT</b><span style="font-size:11px">${o.status}</span></div><div class="small">₦${o.total.toLocaleString()} • ${o.time}</div>${o.status==='pending'?`<button class="btn btn-yellow" style="padding:6px;margin-top:6px" onclick="approveOrder(${o.id})">✅ Confirm</button>`:''}</div>`).join('');}
-function approveOrder(id){let o=state.orders.find(x=>x.id===id); if(o){o.status='completed'; save();}}
-function calc(){let v=parseFloat(document.getElementById('calcInput').value)||0; document.getElementById('calcOut').innerText=`₦${(v*state.buyRate).toLocaleString()}`;}
-render();
-</script>
-</body>
-</html>
+let state=JSON.parse(localStorage.getItem('cc_secure')||'{}');if(!state.stock) state={stock:500,buyRate:1660,sellRate:1630,profit:0,bank:'Opay 806xxxx - CryptCoin',orders:[],usdt:0,banks:['Opay - CryptCoin'],pin:'1234',user:null};let curType='buy',pendingReleaseId=null,proofBase64='';function save(){localStorage.setItem('cc_secure',JSON.stringify(state));render();}function go(p){['home','wallet','orders','invite','profile'].forEach(x=>document.getElementById(x).style.display=x===p?'block':'none');document.querySelectorAll('.nav-i').forEach((e,i)=>e.classList.toggle('active',['home','wallet','orders','invite','profile'][i]===p));}function setT(t){curType=t;document.getElementById('tb-buy').classList.toggle('active',t==='buy');document.getElementById('tb-sell').classList.toggle('active',t==='sell');renderMarket();}function render(){document.getElementById('stockB').innerText='STOCK: '+state.stock+' USDT';document.getElementById('rateH').innerText='₦'+state.buyRate;document.getElementById('rateNow').innerText='₦'+state.buyRate;document.getElementById('usdtBal').innerText=state.usdt.toFixed(2);document.getElementById('profitBal').innerText='₦'+state.profit.toLocaleString();document.getElementById('wUSDT').innerText=state.usdt.toFixed(2)+' USDT';document.getElementById('wN').innerText='≈ ₦'+(state.usdt*state.buyRate).toLocaleString();document.getElementById('adminPW').innerText='₦'+state.profit.toLocaleString();document.getElementById('aStock').innerText=state.stock;document.getElementById('aProfit').innerText='₦'+state.profit.toLocaleString();document.getElementById('aBuy').value=state.buyRate;document.getElementById('aSell').value=state.sellRate;document.getElementById('aStockIn').value=state.stock;document.getElementById('aBank').value=state.bank;document.getElementById('aPin').value=state.pin;renderMarket();renderOrders();renderBanks();}function renderMarket(){let m=document.getElementById('market');if(curType==='buy') m.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><div><b>CryptCoin Vendor (YOU)</b><div class="small">Stock ${state.stock} USDT • No fee shown</div></div><div><b>₦${state.buyRate}</b></div></div><div class="small">Limit ₦5k - ₦${(state.stock*state.buyRate).toLocaleString()}</div><button class="btn btn-g" onclick="openTrade()">BUY USDT</button></div>`;else m.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><div><b>Sell to Vendor</b><div class="small">You get Naira</div></div><div><b>₦${state.sellRate}</b></div></div><button class="btn btn-r" onclick="openTrade()">SELL USDT</button></div>`;}function renderOrders(){let el=document.getElementById('orderHist'),el2=document.getElementById('aOrders');if(!state.orders.length){el.innerHTML='<div class="small">No orders yet</div>';el2.innerHTML='<div class="small">No orders</div>';return;}el.innerHTML=state.orders.map(o=>`<div style="background:var(--c2);padding:8px;border-radius:8px;margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b>${o.type.toUpperCase()} ${o.amount} USDT</b><span class="small" style="color:${o.status==='pending'?'orange':'var(--g)'}">${o.status}</span></div><div class="small">₦${o.total.toLocaleString()} @ ₦${o.rate} • ${o.time}</div>${o.proof?`<img src="${o.proof}" class="proof-img">`:''}<div class="small">Hidden fee: ₦${o.fee}</div></div>`).join('');el2.innerHTML=state.orders.map(o=>`<div style="background:var(--c2);padding:6px;border-radius:8px;margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b>${o.type} ${o.amount} USDT</b><span class="small">${o.status}</span></div>${o.proof?`<img src="${o.proof}" class="proof-img" style="max-height:100px">`:''}<div class="small">Fee: ₦${o.fee}</div>${o.status==='pending'?`<button class="btn btn-y" style="padding:6px" onclick="askPin(${o.id})">🔐 PIN to Release</button>`:''}</div>`).join('');}function renderBanks(){document.getElementById('payList').innerHTML=state.banks.map((b,i)=>`<div style="display:flex;justify-content:space-between;background:var(--c2);padding:6px;border-radius:6px;margin-bottom:4px"><span style="font-size:12px">${b}</span><span onclick="state.banks.splice(${i},1);save()" style="color:var(--r)">✕</span></div>`).join('');}function openTrade(){proofBase64='';document.getElementById('proofPrev').style.display='none';document.getElementById('proofFile').value='';document.getElementById('tradeM').classList.add('show');document.getElementById('tradeTitle').innerText=curType==='buy'?'Buy USDT':'Sell USDT';document.getElementById('tradeRate').innerText='Rate: ₦'+(curType==='buy'?state.buyRate:state.sellRate)+'/USDT (no fee shown)';document.getElementById('tradeBank').innerHTML='Pay to: <b>'+state.bank+'</b>';calcT();}function calcT(){let a=parseFloat(document.getElementById('tradeAmt').value)||0;let r=curType==='buy'?state.buyRate:state.sellRate;document.getElementById('tradeTotal').innerText='₦'+(a*r).toLocaleString();}function previewProof(input){if(input.files&&input.files[0]){let reader=new FileReader();reader.onload=function(e){proofBase64=e.target.result;document.getElementById('proofPrev').src=proofBase64;document.getElementById('proofPrev').style.display='block';};reader.readAsDataURL(input.files[0]);}}function submitOrder(){let a=parseFloat(document.getElementById('tradeAmt').value)||0;if(!a) return alert('Enter amount');if(curType==='buy'&&a>state.stock) return alert('Not enough stock');if(!proofBase64) return alert('Upload proof required!');let total=a*(curType==='buy'?state.buyRate:state.sellRate);let hiddenFee=total*0.02;let realProfit=curType==='buy'?(a*(state.buyRate-state.sellRate)+hiddenFee):hiddenFee;let o={id:Date.now(),type:curType,amount:a,rate:curType==='buy'?state.buyRate:state.sellRate,total:total,fee:Math.round(hiddenFee),status:'pending',time:new Date().toLocaleString(),proof:proofBase64};state.orders.unshift(o);if(curType==='buy'){state.stock-=a;state.profit+=Math.round(realProfit);state.usdt+=a;}else{state.stock+=a;state.usdt=Math.max(0,state.usdt-a);state.profit+=Math.round(hiddenFee);}save();closeM('tradeM');alert('Order submitted with proof! Admin will release with PIN.');}function openM(id){document.getElementById(id).classList.add('show');}function closeM(id){document.getElementById(id).classList.remove('show');}function saveAdmin(){state.buyRate=parseFloat(document.getElementById('aBuy').value)||state.buyRate;state.sellRate=parseFloat(document.getElementById('aSell').value)||state.sellRate;state.stock=parseFloat(document.getElementById('aStockIn').value)||state.stock;state.bank=document.getElementById('aBank').value||state.bank;let newPin=document.getElementById('aPin').value;if(newPin) state.pin=newPin;save();alert('Saved! PIN: '+state.pin);}function askPin(id){pendingReleaseId=id;openM('pinM');document.getElementById('pinInput').value='';}function confirmPinRelease(){let entered=document.getElementById('pinInput').value;if(entered!==state.pin) return alert('Wrong PIN!');let o=state.orders.find(x=>x.id===pendingReleaseId);if(o){o.status='completed';save();closeM('pinM');alert('✅ Coin Released! Fee ₦'+o.fee+' added.');}}function doCalc(){let v=parseFloat(document.getElementById('calcU').value)||0;document.getElementById('calcOut').innerText='₦'+(v*state.buyRate).toLocaleString();}function addBank(){let v=document.getElementById('newBank').value;if(!v) return;state.banks.push(v);document.getElementById('newBank').value='';save();}function copyRef(){navigator.clipboard.writeText(document.getElementById('refLink').innerText);alert('Copied');}function login(){let e=document.getElementById('email').value;if(!e) return alert('Enter email');state.user=e;alert('Logged in '+e);save();}function sendChat(){let q=document.getElementById('chatIn').value;if(!q) return;let box=document.getElementById('chatBox');box.innerHTML+=`<div style="background:var(--y);color:#000;padding:8px;border-radius:8px;margin:6px 0 6px 30px;font-size:13px">${q}</div>`;let ans=q.toLowerCase().includes('pin')?'PIN default 1234, set in Admin. Needed to release.':q.toLowerCase().includes('proof')?'You must upload receipt to submit.':'Rate ₦'+state.buyRate+' (2% hidden, customer sees no fee).';setTimeout(()=>{box.innerHTML+=`<div style="background:var(--c2);padding:8px;border-radius:8px;margin:6px 0;font-size:13px">${ans}</div>`;},300);document.getElementById('chatIn').value='';}async function loadP(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=usd,ngn');let d=await r.json();document.getElementById('liveP').innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px"><span>₿ BTC ₦${(d.bitcoin.ngn||0).toLocaleString()}</span><span>₮ USDT ₦${(d.tether.ngn||0).toLocaleString()}</span><span>♦ ETH ₦${(d.ethereum.ngn||0).toLocaleString()}</span></div>`;}catch(e){document.getElementById('liveP').innerHTML='<div class="small">Offline - using your rate</div>';}}render();loadP();
+</script></body></html>div>
