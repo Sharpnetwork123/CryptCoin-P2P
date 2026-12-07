@@ -140,3 +140,69 @@ let c=localStorage.getItem('invite_'+u);
 if(!c){c=gen();localStorage.setItem('invite_'+u,c)}
 myCode.value=c+' | https://sharpnetwork123.github.io/CryptCoin-P2P/?ref='+c;
 </script>
+<!-- 1. TRANSACTION HISTORY - ADD INSIDE APP DIV -->
+<div class="card" style="margin:12px 0">
+<b>Transaction History</b>
+<div id="txList" style="margin-top:10px;max-height:300px;overflow:auto"></div>
+</div>
+
+<script>
+function addTx(type, token, amt, naira){
+let u=localStorage.getItem("rp_user")||"USER";
+let txs=JSON.parse(localStorage.getItem("tx_"+u)||"[]");
+txs.unshift({type,token,amt,naira,time:new Date().toLocaleString()});
+localStorage.setItem("tx_"+u,JSON.stringify(txs));
+renderTx();
+}
+function renderTx(){
+let u=localStorage.getItem("rp_user")||"USER";
+let txs=JSON.parse(localStorage.getItem("tx_"+u)||"[]");
+document.getElementById("txList").innerHTML=txs.length?txs.map(t=>`<div style="padding:10px 0;border-bottom:1px solid #111625;display:flex;justify-content:space-between"><div><b>${t.type.toUpperCase()} ${t.token}</b><br><span style="color:#6b708a;font-size:11px">${t.time}</span></div><div style="text-align:right"><b>${t.amt}</b><br><span style="color:${t.type=="buy"?"#00c076":"#ff4d5a"};font-size:12px">₦${Number(t.naira).toLocaleString()}</span></div></div>`).join(""):`<p style="color:#6b708a;font-size:12px">No transactions yet</p>`;
+}
+// CALL THIS INSIDE nextStep() AFTER SUCCESS: addTx(curT.type, curT.id, tAm.value, total);
+setInterval(renderTx,1000);
+</script>
+
+<!-- 2. ADMIN SETTINGS - CREATE admin.html -->
+<!-- Save as admin.html in same repo -->
+<div id="adminAuth" style="position:fixed;inset:0;background:#06080f;z-index:9999;display:flex;justify-content:center;align-items:center;padding:20px"><div style="background:#111625;padding:20px;border-radius:16px;width:100%;max-width:400px"><h3>Admin Login</h3><input id="aPin" type="password" placeholder="admin123" style="width:100%;padding:12px;margin:10px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e"><button onclick="if(aPin.value=='admin123'){adminAuth.style.display='none';document.getElementById('adminPanel').style.display='block'}else alert('Wrong')" style="width:100%;padding:12px;background:#fff;color:#000;border:none;border-radius:10px;font-weight:700">Login</button></div></div>
+<div id="adminPanel" style="display:none;padding:14px">
+<h2>Admin Settings</h2>
+<div class="card" style="margin-top:12px">
+<label style="color:#6b708a;font-size:12px">USD Rate ₦</label><input id="adRate" type="number" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<label style="color:#6b708a;font-size:12px">Fee ₦</label><input id="adFee" type="number" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<label style="color:#6b708a;font-size:12px">Fee %</label><input id="adPct" type="number" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<label style="color:#6b708a;font-size:12px">Dust Fee ₦</label><input id="adDust" type="number" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<label style="color:#6b708a;font-size:12px">Release PIN</label><input id="adPin" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<button onclick="saveAdmin()" style="width:100%;padding:14px;background:#fff;color:#000;border:none;border-radius:12px;font-weight:700;margin-top:10px">Save Settings</button>
+</div>
+<div class="card" style="margin-top:12px"><b>All Users</b><div id="allUsers" style="margin-top:10px;font-size:12px"></div></div>
+<script>
+function loadAdmin(){let s=JSON.parse(localStorage.getItem("admin_settings")||'{"rate":1660,"fee":100,"pct":2,"dust":4}');adRate.value=s.rate;adFee.value=s.fee;adPct.value=s.pct;adDust.value=s.dust;adPin.value=localStorage.getItem("release_pin")||"1234";let users=Object.keys(localStorage).filter(k=>k.startsWith("rp_user_")&&k.endsWith("_usdt")).map(k=>k.replace("rp_user_","").replace("_usdt",""));allUsers.innerHTML=users.map(u=>`<div style="padding:8px 0;border-bottom:1px solid #111625;display:flex;justify-content:space-between"><span>${u}</span><span>${localStorage.getItem("rp_user_"+u+"_usdt")} USDT | ₦${localStorage.getItem("rp_user_"+u+"_ngn")}</span></div>`).join("")||"No users";}
+function saveAdmin(){localStorage.setItem("admin_settings",JSON.stringify({rate:+adRate.value,fee:+adFee.value,pct:+adPct.value,dust:+adDust.value}));localStorage.setItem("release_pin",adPin.value);alert("Saved");}
+loadAdmin();
+</script>
+</div>
+
+<!-- 3. STANDARD PROFILE - REPLACE YOUR mP MODAL -->
+<div id="mP" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;padding:16px;align-items:end"><div style="background:#111625;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:85vh;overflow:auto" onclick="event.stopPropagation()">
+<h3>Profile</h3>
+<div style="text-align:center;margin:16px 0"><div style="width:64px;height:64px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:auto" id="pAvatar">U</div><div id="pEmail" style="margin-top:8px;font-weight:700"></div><div style="color:#6b708a;font-size:12px">Verified Member</div></div>
+<label style="color:#6b708a;font-size:12px">Release PIN</label><input id="newPin" maxlength="4" style="width:100%;padding:12px;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e;margin:6px 0">
+<label style="color:#6b708a;font-size:12px">My Invite Code</label><input id="pInvite" readonly style="width:100%;padding:12px;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e;margin:6px 0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div class="card" style="text-align:center"><div style="color:#6b708a;font-size:11px">Total Trades</div><b id="pTrades">0</b></div><div class="card" style="text-align:center"><div style="color:#6b708a;font-size:11px">Invites</div><b id="pInv">0</b></div></div>
+<button onclick="localStorage.setItem('release_pin',newPin.value);alert('PIN saved')" style="width:100%;padding:12px;background:#fff;color:#000;border:none;border-radius:10px;font-weight:700;margin-top:12px">Save PIN</button>
+<button onclick="document.getElementById('mP').style.display='none'" style="width:100%;padding:12px;background:#111625;border:1px solid #1e253e;color:#fff;border-radius:10px;margin-top:8px">Close</button>
+<script>
+function openProfile(){
+let u=localStorage.getItem("rp_user")||"USER";
+document.getElementById("pEmail").innerText=u;
+document.getElementById("pAvatar").innerText=u[0].toUpperCase();
+document.getElementById("pInvite").value=localStorage.getItem("rp_user_"+u+"_code")||localStorage.getItem("invite_"+u)||"";
+document.getElementById("pInv").innerText=JSON.parse(localStorage.getItem("rp_user_"+u+"_invites")||"[]").length;
+document.getElementById("pTrades").innerText=JSON.parse(localStorage.getItem("tx_"+u)||"[]").length;
+document.getElementById("newPin").value=localStorage.getItem("release_pin")||"1234";
+document.getElementById("mP").style.display="flex";
+}
+</script>
+</div></div>
