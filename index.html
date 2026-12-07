@@ -87,3 +87,56 @@ setInterval(fetchL,20000);
 </script>
 </body>
 </html>
+<!-- AI SUPPORT + AI FLOATING - JUST CODE -->
+<div id="aiBtn" style="position:fixed;bottom:85px;right:16px;width:56px;height:56px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.5);z-index:99999;cursor:pointer;font-size:24px" onclick="openAI()">🤖</div>
+
+<div id="aiBox" style="display:none;position:fixed;bottom:150px;right:16px;left:16px;background:#111625;border:1px solid #1e253e;border-radius:20px;z-index:99999;max-width:400px;margin:auto;overflow:hidden">
+<div style="background:#fff;color:#000;padding:14px;display:flex;justify-content:space-between;align-items:center;font-weight:700">AI Support <span onclick="closeAI()" style="cursor:pointer">✕</span></div>
+<div id="aiChat" style="height:280px;overflow:auto;padding:12px;font-size:13px">
+<div style="background:#0c1020;padding:10px;border-radius:12px;margin-bottom:8px">Hi! I'm RP AI 🤖 How can I help? Ask about buy/sell, invite, wallet</div>
+</div>
+<div style="display:flex;gap:8px;padding:12px;border-top:1px solid #1e253e">
+<input id="aiInput" placeholder="Ask AI..." style="flex:1;padding:12px;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<button onclick="sendAI()" style="padding:12px 16px;border-radius:10px;background:#fff;color:#000;border:none;font-weight:700">Send</button>
+</div>
+</div>
+
+<script>
+function openAI(){document.getElementById('aiBox').style.display='block'}
+function closeAI(){document.getElementById('aiBox').style.display='none'}
+function sendAI(){
+let inp=document.getElementById('aiInput');
+let chat=document.getElementById('aiChat');
+if(!inp.value)return;
+let q=inp.value.toLowerCase();
+chat.innerHTML+=`<div style="background:#fff;color:#000;padding:10px;border-radius:12px;margin:8px 0 8px auto;max-width:80%;text-align:right">${inp.value}</div>`;
+let ans="I'm here to help you trade safely on RP Network!";
+if(q.includes("buy")) ans="To Buy: Click Buy on any token, enter amount, confirm with PIN 1234. 0 fee for invite!";
+if(q.includes("sell")) ans="To Sell: Click Sell, enter amount, your NGN balance go increase. Rate is live!";
+if(q.includes("invite")) ans="FREE INVITE: Copy your code from home, share to friends. No fee, free invite!";
+if(q.includes("wallet")) ans="Go to Wallet tab, add your BTC, USDT, ETH addresses to receive.";
+if(q.includes("deposit")||q.includes("binance")) ans="Use Deposit from Binance - copy your address from My Wallets.";
+if(q.includes("rate")) ans="Rate updates live every 20sec from market. Check profile to see current rate.";
+setTimeout(()=>{chat.innerHTML+=`<div style="background:#0c1020;padding:10px;border-radius:12px;margin-bottom:8px">🤖 ${ans}</div>`;chat.scrollTop=chat.scrollHeight},500);
+inp.value="";chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
+</script>
+<!-- NO FEE INVITE - JUST ADD THIS -->
+<div style="background:#111625;border:1px solid #1e253e;border-radius:16px;padding:14px;margin:10px 0">
+<b style="font-size:14px">🎁 FREE INVITE</b>
+<div style="display:flex;gap:8px;margin-top:10px">
+<input id="myCode" readonly style="flex:1;padding:12px;border-radius:10px;background:#0c1020;color:#fff;border:1px solid #1e253e">
+<button onclick="navigator.clipboard.writeText(myCode.value);alert('Copied')" style="padding:12px;border-radius:10px;background:#fff;color:#000;border:none;font-weight:700">Copy</button>
+</div>
+<p style="color:#6b708a;font-size:11px;margin-top:6px">Share link - 0 fee</p>
+</div>
+
+<script>
+let myCode=document.getElementById('myCode');
+function gen(){return 'RP'+Math.floor(1000+Math.random()*9000)}
+let u=localStorage.getItem('rp_user')||'USER';
+let c=localStorage.getItem('invite_'+u);
+if(!c){c=gen();localStorage.setItem('invite_'+u,c)}
+myCode.value=c+' | https://sharpnetwork123.github.io/CryptCoin-P2P/?ref='+c;
+</script>
