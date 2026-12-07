@@ -1,97 +1,84 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CryptCoin V10 FINAL FIX</title>
-<style>
-:root{--bg:#0a0e12;--card:#151a21;--gold:#f6c343;--green:#00d395;--text:#fff;--muted:#8b98a5}
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui}body{background:var(--bg);color:var(--text);padding-bottom:90px}
-.header{background:#11161e;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;border-bottom:1px solid #222}
-.badge{background:#0affb0;color:#000;padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin:12px;border:1px solid #222}
-.balance{font-size:22px;font-weight:800}.muted{color:var(--muted);font-size:11px}
-.token-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1e252f}
-.token-left{display:flex;gap:10px;align-items:center}.icon{width:36px;height:36px;border-radius:50%;background:#222;display:grid;place-items:center;font-weight:800}
-.btn{padding:9px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:13px}
-.btn-buy{background:var(--green);color:#000}.btn-sell{background:#ff4757;color:#fff}.btn-gold{background:var(--gold);color:#000;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:none;font-weight:800}
-.btn-dark{background:#222;color:#fff;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid #333}
-.input{width:100%;padding:11px;border-radius:10px;background:#0f141c;border:1px solid #222;color:#fff;margin:5px 0;font-size:13px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#11161e;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #222;z-index:30}
-.nav span{font-size:10px;color:var(--muted);cursor:pointer;text-align:center}.nav span.active{color:var(--gold);font-weight:700}
-.badge-fee{background:#1e2a1e;color:var(--green);padding:3px 7px;border-radius:6px;font-size:10px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:50;padding:16px}
-.modal-box{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:440px;border:1px solid #333;max-height:85vh;overflow:auto}
-.release-btn{background:var(--gold);color:#000;padding:8px 14px;border-radius:8px;border:none;font-weight:800;cursor:pointer}
-.auto-badge{background:linear-gradient(90deg,#0affb0,#f6c343);color:#000;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:800}
-</style></head><body>
-<div class="header"><div><b>CryptCoin</b> <span style="color:var(--gold)">V10 FINAL</span> <span style="color:#0affb0">Trust 85%</span></div><div><span class="badge">LIVE AUTO</span></div></div>
-
-<div id="tab-wallet"><div class="card"><div class="muted">Total Balance <span class="auto-badge">AUTO BTC SELLING PRICE V9</span></div><div class="balance" id="totalBal">500 USDT • ₦830,000 • 1 BTC = ₦ Loading AUTO</div><div class="muted">BTC Auto: $<span id="btcUsd">48072</span> x NGN ₦<span id="rateShow">1660</span> = <b>₦<span id="btcNgn">-</span> per BTC</b> • Fee ₦<span id="feeShow">100</span> • Hidden 2% + ₦4 dust • FREE INVITE</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button class="btn btn-buy" style="width:100%" onclick="openModal('bankModal')">💳 My Banks</button><button class="btn" style="width:100%;background:#222;color:#fff" onclick="openModal('receiveModal')">📥 My QR</button></div></div>
-<div class="card"><b>🪙 Explore Tokens LIVE AUTO - 8 Tokens</b> <span class="muted" id="lastUpdate"></span><div id="tokenList"></div></div>
-<div class="card"><b>🏦 My 8+Gold Wallets (Admin)</b><div id="adminWallets"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input class="input" id="bank_opay" placeholder="Opay Acc No"><input class="input" id="bank_first" placeholder="First Bank"><input class="input" id="bank_kuda" placeholder="Kuda"><input class="input" id="bank_palm" placeholder="PalmPay"></div><button class="btn-gold" onclick="saveAdmin()">Save My 8+Gold + Banks V1-V10</button></div>
-<div class="card"><b>💰 Profit Dashboard - Your Hidden Profit</b><div class="muted" id="profitDash">No orders yet - Profit = 2% + ₦4 dust + ₦100 fee per trade</div></div>
+<!-- V12 TOP BALANCE WITH HIDE -->
+<div class="balance-card" id="balCard">
+  <div style="display:flex;justify-content:space-between">
+    <span class="muted">Total Balance</span>
+    <span onclick="toggleHide()" id="eyeIcon" style="cursor:pointer;font-size:20px">👁️</span>
+  </div>
+  <div id="usdtBal" style="font-size:32px;font-weight:800">1,250.00 USDT</div>
+  <div id="nairaBal" class="muted">₦2,075,000.00</div>
+  <div style="display:flex;gap:10px;margin-top:8px">
+    <span class="rate-badge">1 USDT ≈ ₦<span id="rateShow">1660</span> AUTO</span>
+    <span class="auto-badge">AUTO SELLING PRICE - No extra 3%</span>
+  </div>
 </div>
-
-<div id="tab-mywallets" style="display:none"><div class="card"><b>👤 Customer Wallets</b><div class="muted">Fix Cust Not saved - Enter wallets customer will receive</div><div id="walletInputs"></div><button class="btn-gold" onclick="saveCust()">Save Customer Wallets V5</button><div id="custDisplay" style="margin-top:12px"></div></div></div>
-
-<div id="tab-orders" style="display:none"><div class="card"><b>📋 Orders - My Wallet + Customer Wallet + Proof + Profit + Release PIN</b><div id="ordersBox" style="margin-top:10px">No orders yet</div></div></div>
-
-<div id="tab-admin" style="display:none">
-<div class="card" id="adminLockCard"><b>🔐 Admin Settings + Release PIN - Default 1234</b><input class="input" id="adminPinInput" type="password" placeholder="Enter PIN 1234"><button class="btn-gold" onclick="unlockAdmin()">Unlock Admin</button></div>
-<div id="adminContent" style="display:none">
-<div class="card"><b>⚙️ Admin Settings V10</b>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input class="input" id="setRate" placeholder="Rate 1660"><input class="input" id="setFee" placeholder="Fee 100"><input class="input" id="setPct" placeholder="2%"><input class="input" id="setDust" placeholder="N4"><input class="input" id="setTrust" placeholder="Trust 85"><input class="input" id="setReleasePin" placeholder="New PIN"></div>
-<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="autoRateCheck" checked> <span class="muted">Auto NGN Rate</span></label>
-<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBtcCheck" checked> <span class="muted">Auto BTC Price - Your selling price auto</span></label>
-<button class="btn-gold" onclick="saveSettings()">Save Admin Settings V10</button></div>
-<div class="card"><b>🏦 Admin Wallets Manage</b><div id="adminWallets2"></div><button class="btn-gold" onclick="saveAdmin2()">Save Wallets</button></div>
-<div class="card"><b>💰 Banks Manage</b><div id="bankManage"></div><button class="btn-dark" onclick="saveBankManage()">Save Banks</button></div>
-<div class="card"><b>🔓 Pending Releases - Need PIN</b><div id="adminOrdersBox" class="muted">No pending</div></div>
-<div class="card"><button class="btn-dark" onclick="lockAdmin()">Lock Admin</button><button class="btn-dark" onclick="if(confirm('Clear orders?')){localStorage.removeItem('orders');loadOrders();}">Clear All Orders</button></div>
-</div>
-</div>
-
-<div id="tab-invite" style="display:none"><div class="card"><b>🎁 Invite - FREE INVITE - No ₦500!</b><div class="muted" style="margin-top:8px">FREE INVITE - Invite friends free, no reward fee - We agreed free invite na - V7 FREE</div><div style="display:flex;gap:8px;margin-top:12px"><input class="input" id="inviteLink" value="https://rpnetwork123.github.io/?ref=RP12345"><button class="btn btn-buy" onclick="navigator.clipboard.writeText(document.getElementById('inviteLink').value);alert('Copied FREE invite link')">Copy FREE Link</button></div></div></div>
-
-<div id="tab-profile" style="display:none"><div class="card"><b>👤 Profile</b><div class="muted" id="profileInfo">Not logged</div><input class="input" id="emailIn" placeholder="Email"><input class="input" id="pinIn" placeholder="PIN 4 digits" type="password"><button class="btn-gold" onclick="login()">Login</button><button class="btn-dark" onclick="localStorage.clear();alert('Cleared V1-V10');location.reload()">Clear All Data</button></div></div>
-
-<div class="modal" id="tradeModal"><div class="modal-box"><b id="tradeTitle">Trade V10</b><div class="muted" id="tradeSub"></div>
-<div style="margin-top:10px"><input class="input" id="tradeAmount" type="number" placeholder="Amount e.g. 0.01 BTC or 10 USDT"><div class="muted" id="tradeCalc" style="margin-top:8px;background:#0f141c;padding:10px;border-radius:10px;border:1px solid #222"></div>
-<div class="muted" style="margin-top:8px">My Wallet: <b id="tradeMyWallet">-</b></div><div class="muted">Customer Wallet: <b id="tradeCustWallet">-</b></div><input class="input" id="tradeProof" placeholder="Proof URL optional">
-<button class="btn-gold" onclick="confirmTrade()">Confirm Trade V10</button><button class="btn-dark" onclick="closeModal('tradeModal')">Cancel</button></div></div></div>
-
-<div class="modal" id="releaseModal"><div class="modal-box"><b>🔐 Enter Release PIN - Default 1234</b><div class="muted" id="releaseOrderInfo"></div><input class="input" id="releasePinInput" type="password" placeholder="Release PIN"><button class="btn-gold" onclick="confirmRelease()">Release Crypto</button><button class="btn-dark" onclick="closeModal('releaseModal')">Cancel</button></div></div>
-<div class="modal" id="bankModal"><div class="modal-box"><b>🏦 My Banks</b><div id="bankDisplayModal"></div><button class="btn-dark" onclick="closeModal('bankModal')">Close</button></div></div>
-<div class="modal" id="receiveModal"><div class="modal-box"><b>📥 Receive QR</b><div id="receiveDisplay"></div><button class="btn-dark" onclick="closeModal('receiveModal')">Close</button></div></div>
-
-<div class="nav"><span id="n-wallet" class="active" onclick="switchTab('wallet')">Wallet</span><span id="n-mywallets" onclick="switchTab('mywallets')">My Wallets</span><span id="n-orders" onclick="switchTab('orders')">Orders</span><span id="n-admin" onclick="switchTab('admin')">Admin</span><span id="n-invite" onclick="switchTab('invite')">Invite</span><span id="n-profile" onclick="switchTab('profile')">Profile</span></div>
 
 <script>
-const tokens=[{id:"usdttrc",name:"USDT TRC20",icon:"T",network:"TRC20",fee:100},{id:"usdterc",name:"USDT ERC20",icon:"E",network:"ERC20",fee:100},{id:"btc",name:"Bitcoin",icon:"₿",network:"BTC",fee:150},{id:"eth",name:"Ethereum",icon:"Ξ",network:"ERC20",fee:120},{id:"bnb",name:"BNB",icon:"B",network:"BSC",fee:100},{id:"sol",name:"Solana",icon:"S",network:"SOL",fee:100},{id:"trx",name:"TRON",icon:"T",network:"TRC20",fee:80},{id:"paxg",name:"PAX Gold",icon:"G",network:"ERC20",fee:200},];
-let prices={usdttrc:1,usdterc:1,btc:48072,eth:3200,bnb:610,sol:145,trx:0.23,paxg:2650};
-let curTrade={},curReleaseIndex=null;
-function getSettings(){return JSON.parse(localStorage.getItem("admin_settings")||'{"rate":1660,"fee":100,"pct":2,"dust":4,"trust":85,"releasePin":"1234","autoRate":true,"autoBtc":true}');}
-function saveSettings(){const s={rate:parseFloat(document.getElementById("setRate").value)||1660,fee:parseFloat(document.getElementById("setFee").value)||100,pct:parseFloat(document.getElementById("setPct").value)||2,dust:parseFloat(document.getElementById("setDust").value)||4,trust:parseFloat(document.getElementById("setTrust").value)||85,releasePin:document.getElementById("setReleasePin").value||getSettings().releasePin,autoRate:document.getElementById("autoRateCheck").checked,autoBtc:document.getElementById("autoBtcCheck").checked};localStorage.setItem("admin_settings",JSON.stringify(s));alert("V10 Saved! FREE INVITE");updateShows();renderTokens();}
-function updateShows(){const s=getSettings();document.getElementById("rateShow").innerText=s.rate;document.getElementById("feeShow").innerText=s.fee;document.getElementById("setRate").value=s.rate;document.getElementById("setFee").value=s.fee;document.getElementById("setPct").value=s.pct;document.getElementById("setDust").value=s.dust;document.getElementById("setTrust").value=s.trust;document.getElementById("autoRateCheck").checked=s.autoRate;document.getElementById("autoBtcCheck").checked=s.autoBtc;const btcNgn=(prices.btc*s.rate).toFixed(0);document.getElementById("btcNgn").innerText=Number(btcNgn).toLocaleString();document.getElementById("btcUsd").innerText="$"+prices.btc.toLocaleString();document.getElementById("totalBal").innerText="500 USDT • ₦"+(500*s.rate).toLocaleString()+" • 1 BTC = ₦"+btcNgn+" AUTO FREE INVITE";}
-async function fetchLive(){const s=getSettings();if(!s.autoBtc){updateShows();renderTokens();return;}try{const r=await fetch("https://api.binance.com/api/v3/ticker/price");const d=await r.json();d.forEach(x=>{if(x.symbol==="BTCUSDT")prices.btc=parseFloat(x.price);if(x.symbol==="ETHUSDT")prices.eth=parseFloat(x.price);if(x.symbol==="BNBUSDT")prices.bnb=parseFloat(x.price);if(x.symbol==="SOLUSDT")prices.sol=parseFloat(x.price);if(x.symbol==="TRXUSDT")prices.trx=parseFloat(x.price);if(x.symbol==="PAXGUSDT")prices.paxg=parseFloat(x.price);});}catch(e){}updateShows();renderTokens();document.getElementById("lastUpdate").innerText="V10 FINAL FIX FREE INVITE LIVE "+new Date().toLocaleTimeString()+" BTC $"+prices.btc;}
-async function fetchNgnRate(){const s=getSettings();if(!s.autoRate) return;try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const d=await r.json();if(d&&d.rates&&d.rates.NGN){let ngnRate=Math.round(d.rates.NGN);if(ngnRate>=1400&&ngnRate<=2200){let cur=getSettings();if(cur.rate!==ngnRate){localStorage.setItem("admin_settings",JSON.stringify({...cur,rate:ngnRate}));updateShows();renderTokens();}}}}catch(e){}}
-function renderTokens(){const list=document.getElementById("tokenList");const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");const s=getSettings();list.innerHTML="";tokens.forEach(t=>{const p=prices[t.id]||1;const ngn=(p*s.rate).toLocaleString();const custAddr=cust[t.id]||"";const custShort=custAddr?custAddr.slice(0,6)+"..."+custAddr.slice(-4):"Enter in My Wallets";const isBtc=t.id==="btc";list.innerHTML+=`<div class="token-row"><div class="token-left"><div class="icon">${t.icon}</div><div><div style="font-weight:700;font-size:13px">${t.name} ${isBtc?'<span class="auto-badge">AUTO SELLING PRICE</span>':''}</div><div class="muted">${t.network} • ${custShort}</div><div style="margin-top:4px"><span class="badge-fee">Fee ₦${t.fee||s.fee} only - Hidden 2%+N4</span></div></div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700">${isBtc?'₦'+ngn+' AUTO':'₦'+ngn}</div><div class="muted">Market $${p}</div><div style="margin-top:6px;display:flex;gap:5px"><button class="btn btn-buy" onclick="openTrade('${t.id}','buy',${p})">Buy</button><button class="btn btn-sell" onclick="openTrade('${t.id}','sell',${p})">Sell</button></div></div></div>`;});}
-function openTrade(id,type,price){curTrade={id,type,price};const admin=JSON.parse(localStorage.getItem("admin_wallets")||"{}");const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");const s=getSettings();document.getElementById("tradeTitle").innerText=`${type.toUpperCase()} ${id.toUpperCase()} @ AUTO $${price} x ₦${s.rate} - FREE INVITE`;document.getElementById("tradeSub").innerText=`AUTO BTC Selling Price V9: $${price} x NGN ₦${s.rate}`;document.getElementById("tradeMyWallet").innerText=admin[id]||"Save in Wallet tab";document.getElementById("tradeCustWallet").innerText=cust[id]||"Save in My Wallets tab";document.getElementById("tradeAmount").value="";document.getElementById("tradeCalc").innerHTML="Enter amount";openModal("tradeModal");document.getElementById("tradeAmount").oninput=calcTrade;}
-function calcTrade(){const amt=parseFloat(document.getElementById("tradeAmount").value)||0;const s=getSettings();const market=curTrade.price*s.rate*amt;const pct=market*(s.pct/100);const dust=amt*s.dust;const hidden=pct+dust;const fee=s.fee;document.getElementById("tradeCalc").innerHTML=`<div class="muted">AUTO Calc: $${curTrade.price} x ₦${s.rate} x ${amt} = ₦${market.toFixed(2)}</div><div class="muted">Customer sees: ₦${market.toFixed(2)} ${curTrade.type==="buy"?"+":"-"} Fee ₦${fee} = <b>₦${(curTrade.type==="buy"?market+fee:market-fee).toFixed(2)}</b></div><div style="color:var(--gold);margin-top:6px">Hidden 2% ₦${pct.toFixed(2)} + Dust ₦${dust.toFixed(2)} = Hidden ₦${hidden.toFixed(2)}<br><b>Total Profit V10: ₦${(hidden+fee).toFixed(2)} - FREE INVITE</b></div>`;}
-function confirmTrade(){const amt=parseFloat(document.getElementById("tradeAmount").value);if(!amt||amt<=0){alert("Enter amount");return;}const s=getSettings();const market=curTrade.price*s.rate*amt;const pct=market*(s.pct/100);const dust=amt*s.dust;const hidden=pct+dust;const fee=s.fee;const admin=JSON.parse(localStorage.getItem("admin_wallets")||"{}");const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");const order={token:curTrade.id,type:curTrade.type,amount:amt,price:curTrade.price,naira:market,fee:fee,hidden_2pct:pct,hidden_dust:dust,hidden_profit:hidden,total_profit:hidden+fee,my_wallet:admin[curTrade.id]||"Admin Not saved",customer_wallet:cust[curTrade.id]||"Cust Not saved",proof_url:document.getElementById("tradeProof").value||"",status:"pending",created_at:new Date().toISOString(),auto_rate:s.rate};let localOrders=JSON.parse(localStorage.getItem("orders")||"[]");localOrders.unshift(order);localStorage.setItem("orders",JSON.stringify(localOrders));closeModal("tradeModal");alert(`Order OK AUTO $${curTrade.price} x ₦${s.rate} = ₦${market.toFixed(2)} Profit ₦${(hidden+fee).toFixed(2)} FREE INVITE`);switchTab("orders");loadOrders();}
-function loadOrders(){let box=document.getElementById("ordersBox");let adminBox=document.getElementById("adminOrdersBox");let orders=JSON.parse(localStorage.getItem("orders")||"[]");if(orders.length===0){box.innerHTML="<div class='muted'>No orders yet - Do Buy/Sell. Profit = 2% + N4 dust + Fee. FREE INVITE - Invite empty fixed!</div>";if(adminBox) adminBox.innerHTML="No pending - FREE INVITE fixed";document.getElementById("profitDash").innerHTML="No orders yet - Profit = 2% + N4 dust + Fee per trade - FREE INVITE";return;}let html="";let adminHtml="";let totalProfit=0;orders.forEach((o,i)=>{totalProfit+=o.total_profit||0;const card=`<div class="card" style="margin:8px 0"><b>${(o.token||"").toUpperCase()} ${o.type?.toUpperCase()} ${o.amount} @ AUTO $${o.price} x ₦${o.auto_rate||getSettings().rate} = ₦${(o.naira||0).toFixed(0)} FREE INVITE</b><br><span class="muted">My: ${(o.my_wallet||"").slice(0,30)}</span><br><span class="muted">Cust: ${(o.customer_wallet||"").slice(0,30)}</span><br><span class="muted">Fee ₦${o.fee} | Hidden ₦${(o.hidden_profit||0).toFixed(2)} | <b style="color:var(--gold)">Total Profit ₦${(o.total_profit||0).toFixed(2)}</b> | ${o.status} ${o.proof_url?`<br><img src="${o.proof_url}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;margin-top:6px">`:""}</span><br>${o.status==="pending"?`<button class="release-btn" style="margin-top:8px" onclick="openRelease(${i})">🔓 Release with PIN</button>`:`<span style="color:var(--green)">✅ Released</span>`}</div>`;html+=card;if(o.status==="pending") adminHtml+=card;});box.innerHTML=html;if(adminBox) adminBox.innerHTML=adminHtml||"No pending - FREE INVITE";document.getElementById("profitDash").innerHTML=`Total Profit from ${orders.length} orders: <b style="color:var(--gold)">₦${totalProfit.toFixed(2)}</b> - 2% + N4 + Fee - FREE INVITE - Invite empty fixed!`;}
-function openRelease(idx){curReleaseIndex=idx;const orders=JSON.parse(localStorage.getItem("orders")||"[]");const o=orders[idx];document.getElementById("releaseOrderInfo").innerHTML=`${o.token.toUpperCase()} ${o.type} ${o.amount} @ $${o.price} = ₦${o.naira} Profit ₦${o.total_profit}`;openModal("releaseModal");}
-function confirmRelease(){const s=getSettings();const pin=document.getElementById("releasePinInput").value;if(pin!==s.releasePin){alert("Wrong PIN Default 1234");return;}let orders=JSON.parse(localStorage.getItem("orders")||"[]");orders[curReleaseIndex].status="released";localStorage.setItem("orders",JSON.stringify(orders));closeModal("releaseModal");alert("✅ Released! FREE INVITE");loadOrders();}
-function unlockAdmin(){const s=getSettings();const pin=document.getElementById("adminPinInput").value;if(pin!==s.releasePin){alert("Wrong PIN Default 1234");return;}document.getElementById("adminLockCard").style.display="none";document.getElementById("adminContent").style.display="block";loadOrders();}
-function lockAdmin(){document.getElementById("adminLockCard").style.display="block";document.getElementById("adminContent").style.display="none";document.getElementById("adminPinInput").value="";}
-function initAdmin(){const wrap=document.getElementById("adminWallets");wrap.innerHTML=tokens.map(c=>`<input class="input" id="admin_${c.id}" placeholder="My ${c.id.toUpperCase()} wallet where customers SEND TO you">`).join("");const wrap2=document.getElementById("adminWallets2");wrap2.innerHTML=tokens.map(c=>`<input class="input" id="admin2_${c.id}" placeholder="My ${c.id.toUpperCase()}">`).join("");const saved=JSON.parse(localStorage.getItem("admin_wallets")||"{}");tokens.forEach(c=>{if(saved[c.id]){document.getElementById("admin_"+c.id).value=saved[c.id];document.getElementById("admin2_"+c.id).value=saved[c.id];}});const banks=JSON.parse(localStorage.getItem("banks")||"{}");["opay","first","kuda","palm"].forEach(b=>{if(banks[b]) document.getElementById("bank_"+b).value=banks[b];});const wWrap=document.getElementById("walletInputs");wWrap.innerHTML=tokens.map(c=>`<input class="input" id="cust_${c.id}" placeholder="Customer ${c.id.toUpperCase()} wallet where YOU SEND TO customer">`).join("");const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");tokens.forEach(c=>{if(cust[c.id]) document.getElementById("cust_"+c.id).value=cust[c.id];});const bankMan=document.getElementById("bankManage");bankMan.innerHTML=`<input class="input" id="bman_opay" placeholder="Opay"><input class="input" id="bman_first" placeholder="First Bank"><input class="input" id="bman_kuda" placeholder="Kuda"><input class="input" id="bman_palm" placeholder="PalmPay">`;["opay","first","kuda","palm"].forEach(b=>{if(banks[b]) document.getElementById("bman_"+b).value=banks[b];});renderCustDisplay();updateModals();updateShows();}
-function saveAdmin(){const obj={};tokens.forEach(t=>{obj[t.id]=document.getElementById("admin_"+t.id).value;});localStorage.setItem("admin_wallets",JSON.stringify(obj));const banks={opay:document.getElementById("bank_opay").value,first:document.getElementById("bank_first").value,kuda:document.getElementById("bank_kuda").value,palm:document.getElementById("bank_palm").value};localStorage.setItem("banks",JSON.stringify(banks));alert("Saved V10 FREE INVITE");updateModals();renderTokens();}
-function saveAdmin2(){const obj={};tokens.forEach(t=>{obj[t.id]=document.getElementById("admin2_"+t.id).value;});localStorage.setItem("admin_wallets",JSON.stringify(obj));alert("Saved Wallets FREE INVITE");initAdmin();renderTokens();}
-function saveBankManage(){const banks={opay:document.getElementById("bman_opay").value,first:document.getElementById("bman_first").value,kuda:document.getElementById("bman_kuda").value,palm:document.getElementById("bman_palm").value};localStorage.setItem("banks",JSON.stringify(banks));alert("Banks saved FREE INVITE");updateModals();}
-function saveCust(){const obj={};tokens.forEach(t=>{obj[t.id]=document.getElementById("cust_"+t.id).value;});localStorage.setItem("cust_wallets",JSON.stringify(obj));alert("Saved Customer Wallets FREE INVITE - Cust Not saved fixed");renderTokens();renderCustDisplay();updateModals();}
-function renderCustDisplay(){const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");const admin=JSON.parse(localStorage.getItem("admin_wallets")||"{}");let html="<b>Display Fix FREE INVITE:</b><br>";tokens.forEach(t=>{html+=`<div class="muted" style="padding:4px 0;border-bottom:1px solid #222"><b>${t.id.toUpperCase()}:</b> My ${(admin[t.id]||"Not saved").slice(0,14)} | Cust ${(cust[t.id]||"Not saved").slice(0,14)}</div>`;});document.getElementById("custDisplay").innerHTML=html;}
-function updateModals(){const admin=JSON.parse(localStorage.getItem("admin_wallets")||"{}");const banks=JSON.parse(localStorage.getItem("banks")||"{}");document.getElementById("bankDisplayModal").innerHTML=`<div class="muted">Opay: ${banks.opay||"Not saved"}<br>First: ${banks.first||"Not saved"}<br>Kuda: ${banks.kuda||"Not saved"}<br>PalmPay: ${banks.palm||"Not saved"} - FREE INVITE</div>`;document.getElementById("receiveDisplay").innerHTML=Object.entries(admin).map(([k,v])=>`<div class="muted" style="padding:6px 0;border-bottom:1px solid #222"><b>${k.toUpperCase()}:</b> ${v||"Not saved"}${v?`<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(v)}" style="margin-top:6px;border-radius:8px">`:""}</div>`).join("")||"No wallets - FREE INVITE";}
-function switchTab(t){["wallet","mywallets","orders","admin","invite","profile"].forEach(x=>{const el=document.getElementById("tab-"+x);if(el) el.style.display=x===t?"block":"none";const nav=document.getElementById("n-"+x);if(nav) nav.classList.toggle("active",x===t);});if(t==="orders"||t==="admin") loadOrders();if(t==="wallet") fetchLive();}
-function openModal(id){document.getElementById(id).style.display="grid";}function closeModal(id){document.getElementById(id).style.display="none";}
-function login(){localStorage.setItem("email",document.getElementById("emailIn").value);document.getElementById("profileInfo").innerText="Logged: "+localStorage.getItem("email")+" FREE INVITE";alert("Logged FREE INVITE");}
-initAdmin();fetchLive();fetchNgnRate();setInterval(fetchLive,15000);setInterval(fetchNgnRate,60000);updateShows();loadOrders();
-</script></body></html>
+let hide=false;
+function toggleHide(){
+  hide=!hide;
+  document.getElementById("usdtBal").innerText=hide?"**** USDT":"1,250.00 USDT";
+  document.getElementById("nairaBal").innerText=hide?"₦****":"₦2,075,000.00";
+  document.getElementById("eyeIcon").innerText=hide?"🙈":"👁️";
+}
+</script>
+
+<!-- V12 3 BUTTONS - Receive Crypto | Deposit Binance | Buy Cards -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0">
+  <button class="quick-btn" onclick="openReceive()">
+    <div style="font-size:24px">📥</div>Receive Crypto
+  </button>
+  <button class="quick-btn" onclick="openBinance()">
+    <div style="font-size:24px;color:#f3ba2f">◆</div>Deposit from Binance
+  </button>
+  <button class="quick-btn" onclick="openBuyCards()">
+    <div style="font-size:24px">💳</div>Buy with Cards
+  </button>
+</div>
+
+<!-- MODALS FOR 3 BUTTONS -->
+<div id="receiveModal" class="modal">
+  <h3>Receive Crypto - Your 8+Gold Wallets</h3>
+  <div id="receiveList"></div>
+  <p class="muted">Scan QR to receive - AUTO selling price no extra 3%</p>
+  <button onclick="closeModal('receiveModal')">Close</button>
+</div>
+
+<div id="binanceModal" class="modal">
+  <h3>Deposit from Binance</h3>
+  <p>Send USDT from Binance to your address below:</p>
+  <code id="binanceAddr">TYourTRC20Address... (paste in My Wallets)</code>
+  <p class="muted">Network: TRC20 - Fee low - Auto credit after 1 confirmation</p>
+  <button onclick="copyBinance()">Copy Address</button>
+  <button onclick="closeModal('binanceModal')">Close</button>
+</div>
+
+<div id="cardsModal" class="modal">
+  <h3>Buy with Cards - Opay / First Bank / Palmpay</h3>
+  <button class="bank-opt" onclick="selectBank('OPAY')">OPAY - 955xxx - Instant</button>
+  <button class="bank-opt" onclick="selectBank('FIRST')">First Bank - 31xxxx - 5min</button>
+  <button class="bank-opt" onclick="selectBank('PALMPAY')">Palmpay - 90xxxx - Instant</button>
+  <p class="muted">Buy USDT with Naira card - Rate ₦<span id="cardRate">1660</span> AUTO - No extra 3% - Fee ₦100 only</p>
+</div>
+
+<script>
+function openReceive(){
+  const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");
+  let html="";
+  tokens.forEach(t=>{
+    const addr=cust[t.id]||"Set in My Wallets first";
+    html+=`<div style="border:1px solid #333;padding:8px;margin:4px;border-radius:8px"><b>${t.name}</b><br><small>${addr}</small><br><div style="width:80px;height:80px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center">QR ${t.icon}</div></div>`;
+  });
+  document.getElementById("receiveList").innerHTML=html;
+  document.getElementById("receiveModal").style.display="block";
+}
+function openBinance(){ document.getElementById("binanceModal").style.display="block"; }
+function openBuyCards(){ document.getElementById("cardsModal").style.display="block"; }
+function closeModal(id){ document.getElementById(id).style.display="none"; }
+</script>
+
+<style>
+.quick-btn{ background:#111;border:1px solid #1DB954;color:#fff;padding:14px;border-radius:14px;text-align:center;font-size:12px;font-weight:700; }
+.balance-card{ background:#1a1d2e;padding:18px;border-radius:18px;border:1px solid #333; }
+.modal{ display:none;position:fixed;top:10%;left:5%;width:90%;background:#000;border:2px solid #1DB954;padding:16px;border-radius:16px;z-index:9999;color:#fff; }
+.bank-opt{ display:block;width:100%;padding:12px;margin:6px 0;background:#111;border:1px solid #444;border-radius:8px;color:#fff;text-align:left; }
+</style>
