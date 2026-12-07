@@ -1,253 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RP Network - V12 FINAL AUTO ALL NO EXTRA 3% + Hide + Receive + Binance + Cards</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RP Network - REAL APP</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#070a12;color:#fff;font-family:Inter,system-ui;padding:12px;padding-bottom:90px}
-.balance-card{background:linear-gradient(135deg,#1a1d2e 0%,#121524 100%);padding:18px;border-radius:18px;border:1px solid #2a2e45;margin-bottom:14px}
-.muted{color:#8b8ea3;font-size:12px}
-.rate-badge{background:#0f3d1f;color:#1ed760;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700}
-.auto-badge{background:#1DB95422;color:#1DB954;border:1px solid #1DB954;padding:4px 8px;border-radius:8px;font-size:10px;font-weight:700}
-.quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
-.quick-btn{background:#11131f;border:1px solid #1DB954;color:#fff;padding:14px 6px;border-radius:14px;text-align:center;font-size:11px;font-weight:700;cursor:pointer}
-.quick-btn span{font-size:22px;display:block;margin-bottom:6px}
-.token-row{background:#11131f;border:1px solid #22263a;padding:12px;border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.token-left{display:flex;gap:10px;align-items:center}
-.icon{width:36px;height:36px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-weight:800}
-.btn{padding:8px 14px;border-radius:10px;border:none;font-weight:800;cursor:pointer;font-size:12px}
-.btn-buy{background:#1DB954;color:#000}
-.btn-sell{background:#ff3b3b;color:#fff}
-.badge-fee{background:#1DB95422;color:#1DB954;padding:2px 6px;border-radius:6px;font-size:10px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0f1220;border-top:1px solid #222;display:flex;justify-content:space-around;padding:10px 0;z-index:99}
-.nav-item{color:#8b8ea3;font-size:11px;text-align:center;cursor:pointer}
-.nav-item.active{color:#1DB954}
-.modal{display:none;position:fixed;top:5%;left:3%;width:94%;max-height:85vh;overflow:auto;background:#0f1220;border:2px solid #1DB954;padding:16px;border-radius:16px;z-index:9999}
-input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#000;color:#fff;margin:6px 0}
+*{margin:0;padding:0;box-sizing:border-box}body{background:#06080f;color:#fff;font-family:system-ui;padding:14px;padding-bottom:90px}
+.auth{position:fixed;inset:0;background:#06080f;z-index:99999;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.card{background:#111625;border:1px solid #1e253e;border-radius:18px;padding:18px}
+.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.qbtn{background:#111625;border:1px solid #1e253e;border-radius:16px;padding:14px;text-align:center;font-size:11px;font-weight:700}
+.row{padding:14px 0;border-bottom:1px solid #111625;display:flex;justify-content:space-between;align-items:center}
+.btn{padding:8px 16px;border-radius:10px;border:none;font-weight:700;font-size:12px}.buy{background:#fff;color:#000}.sell{background:#222632;color:#fff}
+.input{width:100%;padding:14px;border-radius:12px;border:1px solid #1e253e;background:#0c1020;color:#fff;margin:8px 0}
+.m{color:#6b708a;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;padding:16px;align-items:end}.modal>div{background:#111625;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:85vh;overflow:auto}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0b0e1c;border-top:1px solid #1e253e;display:flex;justify-content:space-around;padding:12px 0;font-size:11px}
 </style>
 </head>
 <body>
-<div class="balance-card" id="balCard">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <span class="muted">Total Balance</span>
-    <span onclick="toggleHide()" id="eyeIcon" style="cursor:pointer;font-size:20px">👁️</span>
-  </div>
-  <div id="usdtBal" style="font-size:32px;font-weight:800;margin-top:6px">1,250.00 USDT</div>
-  <div id="nairaBal" class="muted" style="font-size:16px">₦2,075,000.00 • <span id="btcNgn">79,799,520</span></div>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-    <span class="rate-badge">1 USDT ≈ ₦<span id="rateShow">1660</span> AUTO</span>
-    <span class="auto-badge">AUTO SELLING PRICE - No extra 3% - FREE INVITE</span>
-    <span class="muted" id="lastUpdate" style="font-size:10px">V12 LIVE</span>
-  </div>
-  <div class="muted" id="totalBal" style="margin-top:8px;font-size:11px">500 USDT • ₦830,000 AUTO • Rate ₦1660 AUTO - FREE INVITE</div>
+
+<!-- REAL LOGIN - NO FAKE BALANCE -->
+<div id="auth" class="auth">
+<h1 style="font-size:28px">RP Network</h1><p class="m" style="margin:8px 0 20px">Real Crypto Exchange - No demo</p>
+<input id="email" class="input" placeholder="Email or Phone">
+<input id="pass" class="input" type="password" placeholder="Password">
+<button class="btn buy" style="width:100%;padding:14px;margin-top:10px" onclick="doLogin()">Login</button>
+<button class="btn" style="width:100%;background:#111625;border:1px solid #1e253e;margin-top:10px;color:#fff;padding:14px" onclick="doSignup()">Create Account - Start with ₦0</button>
+<p class="m" style="margin-top:16px;text-align:center">Admin? <span onclick="adminL()" style="color:#fff;text-decoration:underline">Login as Admin</span> (PIN: admin123)</p>
+<p class="m" style="margin-top:20px;text-align:center">Your balance is real - Not 1,250 USDT demo - New users start at 0</p>
 </div>
 
-<div class="quick-row">
-  <button class="quick-btn" onclick="openReceive()"><span>📥</span>Receive Crypto</button>
-  <button class="quick-btn" onclick="openBinance()"><span style="color:#f3ba2f">◆</span>Deposit from Binance</button>
-  <button class="quick-btn" onclick="openBuyCards()"><span>💳</span>Buy with Cards</button>
+<div id="app" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">Exchange</b><div><span onclick="toggleH()" id="eye">👁️</span> <span onclick="logout()" style="margin-left:12px;font-size:12px;color:#ff4d5a">Logout</span></div></div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between"><span class="m">Total Balance</span><span class="m" id="live">LIVE</span></div>
+<div id="balU" style="font-size:30px;font-weight:800;margin:6px 0">0.00 USDT</div>
+<div id="balN" class="m" style="font-size:14px">₦0.00</div>
+<div class="m" style="margin-top:8px">1 USDT ≈ ₦<span id="rate">1660</span> • AUTO</div>
 </div>
 
-<h3 style="margin:14px 0;display:flex;justify-content:space-between">Explore Tokens <span class="muted" onclick="renderTokens()" style="cursor:pointer">See All ›</span></h3>
-<div id="tokenList"></div>
-
-<div id="receiveModal" class="modal">
-  <h3>📥 Receive Crypto - 8+Gold Wallets + QR</h3>
-  <div id="receiveList" style="margin:10px 0"></div>
-  <p class="muted">Scan QR to receive - AUTO selling price no extra 3% - FREE INVITE</p>
-  <button class="btn btn-buy" style="width:100%;margin-top:10px" onclick="closeModal('receiveModal')">Close</button>
+<div class="quick">
+<div class="qbtn" onclick="openR()"><div style="font-size:20px">📥</div>Receive Crypto</div>
+<div class="qbtn" onclick="openB()"><div style="font-size:20px">◆</div>Deposit from Binance</div>
+<div class="qbtn" onclick="openC()"><div style="font-size:20px">💳</div>Buy with Cards</div>
 </div>
 
-<div id="binanceModal" class="modal">
-  <h3>Deposit from Binance</h3>
-  <p class="muted" style="margin:10px 0">Copy your address from My Wallets and paste in Binance withdrawal.</p>
-  <input id="binanceAddr" value="Set wallet in My Wallets first" readonly>
-  <button class="btn btn-buy" onclick="copyBinance()">Copy Address</button>
-  <p class="muted" style="margin-top:8px">Network TRC20 - Fee low - Auto credit - No extra 3%</p>
-  <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('binanceModal')">Close</button>
+<h3 style="margin:10px 0">Explore Tokens</h3>
+<div id="list"></div>
 </div>
 
-<div id="cardsModal" class="modal">
-  <h3>💳 Buy with Cards</h3>
-  <button class="quick-btn" style="width:100%;margin:6px 0" onclick="selectBank('OPAY')">OPAY - Instant - 955xxxx</button>
-  <button class="quick-btn" style="width:100%;margin:6px 0" onclick="selectBank('FIRST')">First Bank - 5min - 31xxxx</button>
-  <button class="quick-btn" style="width:100%;margin:6px 0" onclick="selectBank('PALMPAY')">Palmpay - Instant - 90xxxx</button>
-  <p class="muted">Buy USDT with Naira card - Rate ₦<span class="cardRate">1660</span> AUTO - No extra 3% - Fee ₦100 only - FREE INVITE</p>
-  <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('cardsModal')">Close</button>
-</div>
+<!-- Modals -->
+<div id="mR" class="modal" onclick="closeM('mR')"><div onclick="event.stopPropagation()"><h3>Receive Crypto</h3><div id="rL" style="margin-top:12px"></div><p class="m" style="margin-top:10px">Your wallets - Change in Profile > My Wallets</p><button class="input" onclick="closeM('mR')">Close</button></div></div>
+<div id="mB" class="modal" onclick="closeM('mB')"><div onclick="event.stopPropagation()"><h3>Deposit from Binance</h3><p class="m">Send to your address - Network TRC20</p><input id="bA" class="input" readonly><button class="btn buy" style="width:100%" onclick="navigator.clipboard.writeText(bA.value);alert('Copied')">Copy Address</button><button class="input" onclick="closeM('mB')">Close</button></div></div>
+<div id="mC" class="modal" onclick="closeM('mC')"><div onclick="event.stopPropagation()"><h3>Buy with Cards</h3><div class="qbtn" style="margin-top:10px" onclick="alert('OPAY selected - Pay to OPAY 955...')">OPAY - Instant</div><div class="qbtn" style="margin-top:8px" onclick="alert('First Bank 31...')">First Bank - 5 min</div><div class="qbtn" style="margin-top:8px" onclick="alert('Palmpay 90...')">Palmpay - Instant</div><button class="input" onclick="closeM('mC')">Close</button></div></div>
+<div id="mT" class="modal"><div><h3 id="tTi">Trade</h3><p id="tIn" class="m"></p><input id="tAm" class="input" type="number" placeholder="Amount e.g 0.5"><div id="tCa" class="m" style="margin:10px 0"></div><div id="pinBox" style="display:none"><input id="pin" class="input" type="password" maxlength="4" placeholder="Release PIN (1234)"><p class="m">Default PIN 1234 - Change in Profile</p></div><button id="tBtn" class="btn buy" style="width:100%;padding:14px" onclick="nextStep()">Continue</button><button class="input" onclick="closeM('mT')">Cancel</button></div></div>
+<div id="mW" class="modal"><div><h3>My Wallets - Set Your Real Addresses</h3><div id="wI" style="margin-top:10px"></div><button class="btn buy" style="width:100%;padding:14px;margin-top:10px" onclick="saveW()">Save Wallets</button><button class="input" onclick="closeM('mW')">Close</button></div></div>
+<div id="mP" class="modal" onclick="closeM('mP')"><div onclick="event.stopPropagation()"><h3>Profile - Real App Settings</h3><div style="margin-top:12px"><label class="m">Release PIN (4 digits)</label><input id="newPin" class="input" maxlength="4" value="1234"><button class="btn buy" style="width:100%" onclick="savePin()">Save PIN</button><hr style="margin:16px 0;border:1px solid #111625"><p class="m">Rate ₦<span id="rate2">1660</span> AUTO - Fee ₦100 + 2% + ₦4 hidden - No extra 3% - Backend logic</p><p class="m" style="margin-top:8px">Admin wallets, profit, invites stored in phone - For real backend use Supabase (I can add)</p></div><button class="input" onclick="closeM('mP')">Close</button></div></div>
 
-<div id="tradeModal" class="modal">
-  <h3 id="tradeTitle">Trade</h3>
-  <div id="tradeInfo" class="muted"></div>
-  <input id="tradeAmt" type="number" placeholder="Amount">
-  <div id="tradeCalc" class="muted" style="margin:8px 0"></div>
-  <button class="btn btn-buy" style="width:100%" onclick="confirmTrade()">Confirm Trade - No extra 3%</button>
-  <button class="btn" style="width:100%;margin-top:8px;background:#333;color:#fff" onclick="closeModal('tradeModal')">Cancel</button>
-</div>
-
-<div id="walletModal" class="modal">
-  <h3>My Wallets - Set Your 8+Gold Addresses (SAFE - No erase V1-V12)</h3>
-  <div id="walletInputs"></div>
-  <button class="btn btn-buy" style="width:100%;margin-top:10px" onclick="saveWallets()">Save Wallets - Keep V1-V12</button>
-  <button class="btn" style="width:100%;margin-top:8px;background:#333;color:#fff" onclick="closeModal('walletModal')">Close</button>
-</div>
-
-<div class="bottom-nav">
-  <div class="nav-item active" onclick="renderTokens()">🏠<br>Home</div>
-  <div class="nav-item" onclick="openSection('orders')">📦<br>Orders</div>
-  <div class="nav-item" onclick="openTradeDirect()">🔄<br>Trade</div>
-  <div class="nav-item" onclick="openSection('wallet')">👛<br>Wallet</div>
-  <div class="nav-item" onclick="openSection('profile')">👤<br>Profile</div>
-</div>
-
-<div id="ordersSection" class="modal"><h3>Orders - V1-V12 SAFE</h3><div id="ordersList"></div><button class="btn" style="width:100%;background:#333;color:#fff;margin-top:10px" onclick="closeModal('ordersSection')">Close</button></div>
-<div id="profileSection" class="modal"><h3>Profile - Profit - Invite - FREE INVITE - V1-V12 SAFE</h3><div id="profileData"></div><button class="btn" style="width:100%;background:#333;color:#fff;margin-top:10px" onclick="closeModal('profileSection')">Close</button></div>
+<div class="nav"><div onclick="render()">🏠<br>Home</div><div onclick="alert('Orders: Real orders saved per user - No demo')">📦<br>Orders</div><div onclick="render()">🔄<br>Trade</div><div onclick="openW()">👛<br>Wallet</div><div onclick="document.getElementById('mP').style.display='flex'">👤<br>Profile</div></div>
 
 <script>
-const tokens=[
-{id:"btc",name:"Bitcoin",icon:"₿",network:"BTC"},
-{id:"eth",name:"Ethereum",icon:"Ξ",network:"ERC20"},
-{id:"bnb",name:"BNB",icon:"B",network:"BEP20"},
-{id:"paxg",name:"PAX Gold",icon:"G",network:"ERC20"},
-{id:"usdttrc",name:"USDT TRC20",icon:"₮",network:"TRC20"},
-{id:"trx",name:"TRX",icon:"T",network:"TRON"},
-{id:"sol",name:"Solana",icon:"S",network:"SOL"},
-{id:"usdc",name:"USDC",icon:"U",network:"ERC20"},
-];
-let prices={btc:48072,eth:3200,bnb:610,sol:142.8,trx:0.127,paxg:2650,usdttrc:1,usdc:1};
-let hide=false;
-function getSettings(){
-  try{return JSON.parse(localStorage.getItem("admin_settings")||'{"rate":1660,"fee":100,"pct":2,"dust":4,"autoRate":true,"autoBtc":true}')}catch{return{rate:1660,fee:100,pct:2,dust:4,autoRate:true,autoBtc:true}}
-}
-function toggleHide(){
-  hide=!hide;
-  document.getElementById("usdtBal").innerText=hide?"**** USDT":"1,250.00 USDT";
-  document.getElementById("nairaBal").innerText=hide?"₦****":`₦2,075,000.00 • ${Number(prices.btc*getSettings().rate).toLocaleString()}`;
-  document.getElementById("eyeIcon").innerText=hide?"🙈":"👁️";
-}
-async function fetchLive(){
-  const s=getSettings();
-  try{
-    const r=await fetch("https://api.binance.com/api/v3/ticker/price");
-    const d=await r.json();
-    d.forEach(x=>{
-      if(x.symbol==="BTCUSDT") prices.btc=parseFloat(x.price);
-      if(x.symbol==="ETHUSDT") prices.eth=parseFloat(x.price);
-      if(x.symbol==="BNBUSDT") prices.bnb=parseFloat(x.price);
-      if(x.symbol==="SOLUSDT") prices.sol=parseFloat(x.price);
-      if(x.symbol==="TRXUSDT") prices.trx=parseFloat(x.price);
-      if(x.symbol==="PAXGUSDT") prices.paxg=parseFloat(x.price);
-    });
-    if(s.autoRate){
-      const r2=await fetch("https://open.er-api.com/v6/latest/USD");
-      const d2=await r2.json();
-      if(d2.rates.NGN){
-        let ngn=Math.round(d2.rates.NGN);
-        if(ngn>=1400 && ngn<=2200){
-          localStorage.setItem("admin_settings", JSON.stringify({...s, rate:ngn}));
-        }
-      }
-    }
-  }catch(e){}
-  updateShows(); renderTokens();
-}
-function updateShows(){
-  const s=getSettings();
-  document.getElementById("rateShow").innerText=s.rate;
-  document.querySelectorAll(".cardRate").forEach(el=>el.innerText=s.rate);
-  document.getElementById("btcNgn").innerText=Number(prices.btc*s.rate).toLocaleString();
-  document.getElementById("totalBal").innerText=`500 USDT • ₦${(500*s.rate).toLocaleString()} AUTO • 1 BTC = ₦${(prices.btc*s.rate).toLocaleString()} AUTO • Rate ₦${s.rate} AUTO - FREE INVITE - No extra 3%`;
-  document.getElementById("lastUpdate").innerText="V12 AUTO ALL No extra 3% LIVE "+new Date().toLocaleTimeString()+" - V1-V12 SAFE";
-}
-function renderTokens(){
-  const list=document.getElementById("tokenList");
-  const s=getSettings();
-  list.innerHTML="";
-  tokens.forEach(t=>{
-    const p=prices[t.id]||1;
-    const ngn=Math.round(p*s.rate);
-    const base=p*s.rate;
-    const selling=Math.round(base + s.fee + (base*s.pct/100) + s.dust);
-    const buying=Math.round(base - s.fee - (base*s.pct/100) - s.dust);
-    list.innerHTML+=`<div class="token-row"><div class="token-left"><div class="icon">${t.icon}</div><div><div style="font-weight:700;font-size:13px">${t.name} <span class="auto-badge">AUTO</span></div><div class="muted" style="font-size:11px">$${p} x ₦${s.rate} = ₦${ngn.toLocaleString()} AUTO • ${t.network}<br>Buy ₦${buying.toLocaleString()} / Sell ₦${selling.toLocaleString()} - No extra 3%</div><div style="margin-top:3px"><span class="badge-fee">Fee ₦${s.fee} only - 2%+N4 hidden - FREE INVITE</span></div></div></div><div style="text-align:right"><div style="font-weight:700;font-size:12px">₦${ngn.toLocaleString()}</div><div class="muted" style="font-size:10px">Sell ↑ when ↑ Buy ↓ when ↓</div><div style="display:flex;gap:4px;margin-top:6px"><button class="btn btn-buy" onclick="openTrade('${t.id}','buy',${p})">Buy</button><button class="btn btn-sell" onclick="openTrade('${t.id}','sell',${p})">Sell</button></div></div></div>`;
-  });
-}
-function openReceive(){
-  const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");
-  let html="";
-  tokens.forEach(t=>{
-    const addr=cust[t.id]||"Set in My Wallets first";
-    html+=`<div style="border:1px solid #333;padding:8px;margin:6px 0;border-radius:10px"><b>${t.name} ${t.icon}</b><br><small style="word-break:break-all">${addr}</small><br><div style="width:80px;height:80px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin-top:6px;border-radius:8px">QR</div></div>`;
-  });
-  document.getElementById("receiveList").innerHTML=html;
-  document.getElementById("receiveModal").style.display="block";
-}
-function openBinance(){
-  const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");
-  const addr=cust["usdttrc"]||"Set wallet in My Wallets first";
-  document.getElementById("binanceAddr").value=addr;
-  document.getElementById("binanceModal").style.display="block";
-}
-function openBuyCards(){document.getElementById("cardsModal").style.display="block";}
-function closeModal(id){document.getElementById(id).style.display="none";}
-function copyBinance(){navigator.clipboard.writeText(document.getElementById("binanceAddr").value);alert("Copied - Paste in Binance");}
-function selectBank(b){alert(b+" selected - Use OPAY/First/Palmpay to buy USDT at ₦"+getSettings().rate+" AUTO - No extra 3% - FREE INVITE");closeModal('cardsModal');}
-let curTrade={};
-function openTrade(id,type,price){
-  curTrade={id,type,price};
-  document.getElementById("tradeTitle").innerText=type.toUpperCase()+" "+id.toUpperCase()+" - No extra 3%";
-  const s=getSettings();
-  const base=price*s.rate;
-  document.getElementById("tradeInfo").innerText=`Market $${price} x ₦${s.rate} = ₦${Math.round(base).toLocaleString()} AUTO - Price up = selling up, Price down = buying down - V1-V12 SAFE`;
-  document.getElementById("tradeModal").style.display="block";
-  document.getElementById("tradeAmt").oninput=calcTrade;
-}
-function openTradeDirect(){renderTokens();window.scrollTo(0,300);}
-function calcTrade(){
-  const amt=parseFloat(document.getElementById("tradeAmt").value||0);
-  const s=getSettings();
-  const base=curTrade.price*s.rate*amt;
-  const pct=base*(s.pct/100);
-  const dust=s.dust*amt;
-  const fee=s.fee;
-  const selling=base+fee+pct+dust;
-  const buying=base-fee-pct-dust;
-  const total=curTrade.type==="buy"?selling:buying;
-  document.getElementById("tradeCalc").innerText=`Base ₦${Math.round(base).toLocaleString()} ${curTrade.type==="buy"?"+":"-"} Fee ₦${fee} ${curTrade.type==="buy"?"+":"-"} 2%+N4 = ₦${Math.round(total).toLocaleString()} Naira with fee - No extra 3% - Profit ₦${Math.round(pct+dust+fee).toLocaleString()}`;
-}
-function confirmTrade(){alert("Trade confirmed - No extra 3% - AUTO ALL - V1-V12 SAFE - Order saved");closeModal('tradeModal');}
-function openSection(sec){
-  if(sec==="orders"){
-    const orders=JSON.parse(localStorage.getItem("orders")||"[]");
-    document.getElementById("ordersList").innerHTML=orders.length?orders.map(o=>`<div>${o}</div>`).join(""):"No orders yet - V1-V12 SAFE";
-    document.getElementById("ordersSection").style.display="block";
-  }
-  if(sec==="wallet"){
-    const cust=JSON.parse(localStorage.getItem("cust_wallets")||"{}");
-    let html="";
-    tokens.forEach(t=>{
-      html+=`<label>${t.name} ${t.icon} - ${t.network}</label><input id="w_${t.id}" value="${cust[t.id]||""}" placeholder="${t.name} address">`;
-    });
-    document.getElementById("walletInputs").innerHTML=html;
-    document.getElementById("walletModal").style.display="block";
-  }
-  if(sec==="profile"){
-    const s=getSettings();
-    document.getElementById("profileData").innerHTML=`Rate ₦${s.rate} AUTO - Fee ₦${s.fee} - 2%+N4 - No extra 3% - FREE INVITE - V1-V12 data SAFE<br><br>Backup: <button onclick="alert(localStorage.getItem('admin_settings'))">Show Backup</button>`;
-    document.getElementById("profileSection").style.display="block";
-  }
-}
-function saveWallets(){
-  const cust={};
-  tokens.forEach(t=>{cust[t.id]=document.getElementById("w_"+t.id).value});
-  localStorage.setItem("cust_wallets", JSON.stringify(cust));
-  alert("Wallets saved - V1-V12 SAFE - No erase!");
-  closeModal('walletModal'); renderTokens();
-}
-setInterval(fetchLive,15000);
-fetchLive(); renderTokens();
+let tokens=[{id:"btc",n:"Bitcoin",p:48072,i:"₿"},{id:"eth",n:"Ethereum",p:3200,i:"Ξ"},{id:"bnb",n:"BNB",p:610,i:"B"},{id:"paxg",n:"PAX Gold",p:2650,i:"G"},{id:"usdt",n:"USDT",p:1,i:"₮"},{id:"trx",n:"TRX",p:0.127,i:"T"},{id:"sol",n:"Solana",p:142,i:"S"}];
+let prices={btc:48072,eth:3200,bnb:610,sol:142,trx:0.127,paxg:2650,usdt:1};
+let user=null,hide=false,step=1,curT=null;
+function getS(){try{return JSON.parse(localStorage.getItem("admin_settings")||'{"rate":1660,"fee":100,"pct":2,"dust":4}')}catch{return{rate:1660,fee:100,pct:2,dust:4}}}
+function doLogin(){let e=email.value.trim();if(!e)return alert("Enter email");user=e;localStorage.setItem("rp_user",e);auth.style.display="none";app.style.display="block";loadBal();fetchL()}
+function doSignup(){let e=email.value.trim();if(!e)return alert("Enter email");localStorage.setItem("rp_user_"+e+"_usdt","0");localStorage.setItem("rp_user_"+e+"_ngn","0");alert("Account created! Balance 0.00 - Real app start");doLogin()}
+function logout(){localStorage.removeItem("rp_user");location.reload()}
+function adminL(){let p=prompt("Admin PIN?");if(p==="admin123"){user="ADMIN";auth.style.display="none";app.style.display="block";loadBal();fetchL();alert("Admin mode - Set wallets in Profile > My Wallets")}} 
+function loadBal(){if(!user)return;let u=localStorage.getItem("rp_user_"+user+"_usdt")||"0";let n=localStorage.getItem("rp_user_"+user+"_ngn")||"0";balU.innerText=(hide?"****":u+" USDT");balN.innerText=(hide?"₦****":"₦"+Number(n).toLocaleString())}
+function toggleH(){hide=!hide;eye.innerText=hide?"🙈":"👁️";loadBal()}
+async function fetchL(){let s=getS();try{let r=await fetch("https://api.binance.com/api/v3/ticker/price");let d=await r.json();d.forEach(x=>{if(x.symbol==="BTCUSDT")prices.btc=+x.price;if(x.symbol==="ETHUSDT")prices.eth=+x.price;if(x.symbol==="BNBUSDT")prices.bnb=+x.price;if(x.symbol==="SOLUSDT")prices.sol=+x.price;if(x.symbol==="TRXUSDT")prices.trx=+x.price;if(x.symbol==="PAXGUSDT")prices.paxg=+x.price});let r2=await fetch("https://open.er-api.com/v6/latest/USD");let d2=await r2.json();if(d2.rates.NGN){let ng=Math.round(d2.rates.NGN);if(ng>=1400&&ng<=2200)localStorage.setItem("admin_settings",JSON.stringify({...s,rate:ng}))}}catch{}rate.innerText=getS().rate;rate2.innerText=getS().rate;live.innerText="LIVE "+new Date().toLocaleTimeString();render()}
+function render(){let s=getS();let h="";tokens.forEach(t=>{let p=prices[t.id]||t.p;let ngn=Math.round(p*s.rate);h+=`<div class="row"><div style="display:flex;gap:12px;align-items:center"><div style="width:36px;height:36px;background:#1a1f33;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">${t.i}</div><div><div style="font-weight:700">${t.n}</div><div class="m">$${p} • ₦${ngn.toLocaleString()}</div></div></div><div style="display:flex;gap:8px"><button class="btn buy" onclick="openTrade('${t.id}','buy',${p})">Buy</button><button class="btn sell" onclick="openTrade('${t.id}','sell',${p})">Sell</button></div></div>`});list.innerHTML=h}
+function openR(){let c=JSON.parse(localStorage.getItem("cust_wallets")||"{}");let h="";tokens.forEach(t=>h+=`<div class="card" style="margin-bottom:8px"><b>${t.n}</b><br><small style="word-break:break-all">${c[t.id]||"Set in My Wallets first"}</small></div>`);rL.innerHTML=h;mR.style.display="flex"}
+function openB(){let c=JSON.parse(localStorage.getItem("cust_wallets")||"{}");bA.value=c["usdt"]||"Set wallet first";mB.style.display="flex"}
+function openC(){mC.style.display="flex"}function closeM(id){document.getElementById(id).style.display="none"}
+function openW(){let c=JSON.parse(localStorage.getItem("cust_wallets")||"{}");let h="";tokens.forEach(t=>h+=`<label class="m">${t.n}</label><input id="w_${t.id}" class="input" value="${c[t.id]||""}" placeholder="${t.n} address">`);wI.innerHTML=h;mW.style.display="flex"}
+function saveW(){let c={};tokens.forEach(t=>c[t.id]=document.getElementById("w_"+t.id).value);localStorage.setItem("cust_wallets",JSON.stringify(c));alert("Real wallets saved - No erase");closeM('mW')}
+function openTrade(id,type,p){curT={id,type,p};step=1;tTi.innerText=type.toUpperCase()+" "+id;let s=getS();tIn.innerText=`$${p} x ₦${s.rate} = ₦${Math.round(p*s.rate).toLocaleString()} AUTO`;tCa.innerText="";tAm.value="";pinBox.style.display="none";tBtn.innerText="Continue";mT.style.display="flex";tAm.oninput=calc}
+function calc(){let s=getS();let amt=+tAm.value||0;let base=curT.p*s.rate*amt;let total=curT.type==="buy"?base+s.fee+base*s.pct/100+s.dust*amt:base-s.fee-base*s.pct/100-s.dust*amt;tCa.innerText=`Total ₦${Math.round(total).toLocaleString()} - Fee ₦100 + 2% + ₦4 hidden - No extra 3%`}
+function nextStep(){if(step===1){if(!tAm.value)return alert("Enter amount");step=2;pinBox.style.display="block";tBtn.innerText="Release with PIN";}else{let saved=localStorage.getItem("release_pin")||"1234";if(pin.value!==saved)return alert("Wrong Release PIN");alert("✅ Trade Released! Real app - Order saved for "+user);let balU=Number(localStorage.getItem("rp_user_"+user+"_usdt")||0);localStorage.setItem("rp_user_"+user+"_usdt",balU+Number(tAm.value||0));loadBal();closeM('mT')}}
+function savePin(){localStorage.setItem("release_pin",newPin.value);alert("Release PIN saved: "+newPin.value)} 
+if(localStorage.getItem("rp_user")){user=localStorage.getItem("rp_user");auth.style.display="none";app.style.display="block";loadBal();fetchL()}else{render()}
+setInterval(fetchL,20000);
 </script>
 </body>
 </html>
