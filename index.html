@@ -22,7 +22,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
-const ADMIN_EMAIL = "sharpnetwork123@gmail.com";
+const ADMIN_EMAIL = "chibuikemichealudechukwu262002@gmail.com"; // change to your email
+const ADMIN_PIN = "4558"; // your secret admin PIN
 let currentUser=null, uid=null, coinsData={};
 const coins=[{id:'bitcoin',sym:'BTC'},{id:'ethereum',sym:'ETH'},{id:'binancecoin',sym:'BNB'},{id:'solana',sym:'SOL'},{id:'pax-gold',sym:'GOLD'}];
 
@@ -59,6 +60,14 @@ onAuthStateChanged(auth, async(user)=>{
  const d=snap.val();
  document.getElementById('userName').textContent=d.name||d.email;
  document.getElementById('isAdminBadge').style.display=d.isAdmin?'block':'none';
+if(d.isAdmin){
+  const pin=prompt('ADMIN SECURITY: Enter 4-digit Admin PIN');
+  if(pin!==ADMIN_PIN){
+    alert('Wrong Admin PIN! You go be logged out for security.');
+    signOut(auth).then(()=>location.reload());
+    return;
+  }
+}
 document.querySelector('button[onclick="switchTab(\'admin\')"]').style.display=d.isAdmin?'block':'none';
 document.getElementById('adminTotal').parentElement.style.display=d.isAdmin?'block':'none';
 document.getElementById('adminStats').style.display=d.isAdmin?'block':'none';
