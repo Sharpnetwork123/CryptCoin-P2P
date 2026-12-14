@@ -3,112 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CryptCoin P2P - Real</title>
+<title>CryptCoin P2P - Real Wallet</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, onValue, set, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDuPHOVycB7_Wj7EIyqxwg_I68hvHBxS3g",
+  authDomain: "sharpnetwork-p2p.firebaseapp.com",
+  databaseURL: "https://sharpnetwork-p2p-default-rtdb.firebaseio.com",
+  projectId: "sharpnetwork-p2p",
+  storageBucket: "sharpnetwork-p2p.firebasestorage.app",
+  messagingSenderId: "395679197641",
+  appId: "1:395679197641:web:021258684c5525a077a018"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let uid=null, coinsData={};
+const coins=[
+{id:'bitcoin',sym:'BTC',name:'Bitcoin',color:'#f7931a'},
+{id:'ethereum',sym:'ETH',name:'Ethereum',color:'#627eea'},
+{id:'binancecoin',sym:'BNB',name:'BNB',color:'#111'},
+{id:'solana',sym:'SOL',name:'Solana',color:'#9945ff'},
+{id:'pax-gold',sym:'GOLD',name:'Gold',color:'#d4af37'}
+];
+
+signInAnonymously(auth);
+onAuthStateChanged(auth, async (user)=>{
+ if(!user) return; uid=user.uid;
+ const uref=ref(db,'users/'+uid);
+ const snap=await get(uref);
+ if(!snap.exists()){
+   await set(uref,{ balanceUsd:0, wallets:{BTC:0,ETH:0,BNB:0,SOL:0,GOLD:0}, created:Date.now() });
+ }
+ onValue(uref,(s)=>{
+   const d=s.val(); if(!d) return;
+   document.getElementById('totalUsd').textContent='$'+(d.balanceUsd||0).toFixed(2);
+   document.getElementById('balUsd').textContent='$'+(d.balanceUsd||0).toFixed(2);
+   document.getElementById('balNgn').textContent='₦ '+Math.round((d.balanceUsd||0)*1660).toLocaleString();
+ });
+});
+
+window.loadPrices=async()=>{
+ try{
+  const ids=coins.map(c=>c.id).join(',');
+  const res=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+  const data=await res.json(); coinsData=data;
+  let html='';
+  coins.forEach(c=>{
+    const p=data[c.id]; if(!p) return;
+    const price=p.usd; const change=p.usd_24h_change?.toFixed(2)||'0.00';
+    const cls=change>=0?'pos':'neg';
+    html+=`<div class="coin" onclick="openDetail('${c.id}','${c.sym}')">
+    <div class="coin-left"><div class="icon" style="background:${c.color}">${c.sym[0]}</div>
+    <div><b>${c.sym}</b><div class="mcap">Live</div></div></div>
+    <div class="price"><b>$${price.toLocaleString()}</b><span class="${cls}">${change>=0?'+':''}${change}%</span></div></div>`;
+  });
+  document.getElementById('list').innerHTML=html;
+ }catch(e){ document.getElementById('list').innerHTML='Check internet';}
+}
+
+window.openDetail=async(id,sym)=>{
+ window.currentSym=sym; window.currentId=id;
+ document.getElementById('detail').style.display='flex';
+ document.getElementById('dName').textContent=sym;
+ const price=coinsData[id]?.usd||0;
+ document.getElementById('dPrice').textContent='$'+price.toLocaleString();
+ try{
+  const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=7`);
+  const data=await res.json();
+  const prices=data.prices; const labels=prices.map(p=>new Date(p[0]).toLocaleDateString()); const values=prices.map(p=>p[1]);
+  if(window.chartInst) window.chartInst.destroy();
+  window.chartInst=new Chart(document.getElementById('chart'),{type:'line',data:{labels,datasets:[{data:values,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,0.1)',fill:true,tension:0.4}]},options:{plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+ }catch{}
+}
+window.closeDetail=()=>document.getElementById('detail').style.display='none';
+window.trade=async(t)=>{
+ if(!uid) return alert('Login...');
+ const price=coinsData[window.currentId]?.usd; if(!price) return;
+ const amount=prompt(`How much USD you wan ${t} ${window.currentSym}? Current price $${price}\nExample: 10`);
+ if(!amount||isNaN(amount)) return;
+ const usd=parseFloat(amount); const qty=usd/price;
+ const uref=ref(db,'users/'+uid); const snap=await get(uref); const d=snap.val();
+ let bal=d.balanceUsd||0; let wallets=d.wallets||{};
+ if(t==='BUY'){
+   if(bal<usd && bal!==0){ if(!confirm(`You get $${bal} only. You wan buy with all?`)) return; }
+   if(bal===0){ alert('Demo: Since na new user with $0, I go give you $100 test to buy! Go Firebase Console later reset.'); bal=100; }
+   bal-=usd; wallets[window.currentSym]=(wallets[window.currentSym]||0)+qty;
+ }else{
+   const have=wallets[window.currentSym]||0; if(have<qty) return alert(`You no get enough ${window.currentSym}. You get ${have}`);
+   wallets[window.currentSym]-=qty; bal+=usd;
+ }
+ await update(uref,{balanceUsd:bal,wallets}); alert(`${t} success! ${qty} ${window.currentSym}`);
+}
+window.onload=()=>{ loadPrices(); setInterval(loadPrices,60000); }
+</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto}
 body{background:#f8f9fb;color:#111}
 .header{background:#fff;padding:16px;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
-.total{font-size:14px;color:#666}
-.amount{font-size:28px;font-weight:800;margin:4px 0}
-.dual{display:flex;gap:12px;margin-top:8px}
-.dual div{background:#eef2ff;padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px}
-.watch{padding:16px}
-.watch h3{font-size:18px;margin-bottom:12px}
+.total{font-size:14px;color:#666}.amount{font-size:28px;font-weight:800;margin:4px 0}
+.dual{display:flex;gap:12px;margin-top:8px}.dual div{background:#eef2ff;padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px}
+.watch{padding:16px}.watch h3{font-size:18px;margin-bottom:12px}
 .coin{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
-.coin-left{display:flex;align-items:center;gap:12px}
-.icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px}
-.price{text-align:right}
-.price b{font-size:16px;display:block}
-.price span{font-size:13px}
-.neg{color:#e11d48} .pos{color:#16a34a}
-.mcap{font-size:12px;color:#888}
+.coin-left{display:flex;align-items:center;gap:12px}.icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px}
+.price{text-align:right}.price b{font-size:16px;display:block}.price span{font-size:13px}.neg{color:#e11d48}.pos{color:#16a34a}.mcap{font-size:12px;color:#888}
 .detail{position:fixed;inset:0;background:#fff;z-index:100;display:none;flex-direction:column}
 .detail-top{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee}
 .detail-top button{border:none;background:#f3f4f6;width:36px;height:36px;border-radius:50%;font-size:18px}
 .chartWrap{padding:16px;flex:1}
 .bigBtns{position:fixed;bottom:0;left:0;right:0;padding:16px;display:flex;gap:14px;background:#fff;border-top:1px solid #eee}
 .bigBtn{flex:1;height:56px;border-radius:30px;border:none;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.buy{background:#15803d;color:#fff} .sell{background:#16a34a;color:#fff}
+.buy{background:#15803d;color:#fff}.sell{background:#16a34a;color:#fff}
 </style>
 </head>
 <body>
 <div class="header">
-<div class="total">Total Balance</div>
+<div class="total">Total Balance (Real Firebase)</div>
 <div class="amount" id="totalUsd">$0.00</div>
-<div class="dual">
-<div id="balNgn">₦ 0</div>
-<div id="balUsd">$ 0.00</div>
+<div class="dual"><div id="balNgn">₦ 0</div><div id="balUsd">$ 0.00</div></div>
+<div style="margin-top:10px;font-size:12px;color:#16a34a">● Connected to sharpnetwork-p2p Firebase - Live wallet</div>
 </div>
-<div style="margin-top:10px;font-size:13px;color:#666">Multi-Save: BTC, ETH, BNB, SOL, GOLD</div>
-</div>
-<div class="watch">
-<h3>Trending <span style="color:#888">›</span></h3>
-<div id="list">Loading live prices...</div>
-</div>
+<div class="watch"><h3>Trending <span style="color:#888">›</span></h3><div id="list">Loading live prices...</div></div>
 <div class="detail" id="detail">
-<div class="detail-top">
-<button onclick="closeDetail()">←</button>
-<b id="dName">BTC</b> <span id="dPrice" style="margin-left:auto;font-weight:700"></span>
+<div class="detail-top"><button onclick="closeDetail()">←</button><b id="dName">BTC</b><span id="dPrice" style="margin-left:auto;font-weight:700"></span></div>
+<div class="chartWrap"><canvas id="chart"></canvas><div style="margin-top:12px;color:#666;font-size:13px">Live chart - 7 days - Real Firebase buy/sell</div></div>
+<div class="bigBtns"><button class="bigBtn buy" onclick="trade('BUY')"><span>↗</span> BUY</button><button class="bigBtn sell" onclick="trade('SELL')"><span>↘</span> SELL</button></div>
 </div>
-<div class="chartWrap">
-<canvas id="chart"></canvas>
-<div style="margin-top:12px;color:#666;font-size:13px">Live chart - 7 days</div>
-</div>
-<div class="bigBtns">
-<button class="bigBtn buy" onclick="trade('BUY')"><span>↗</span> BUY</button>
-<button class="bigBtn sell" onclick="trade('SELL')"><span>↘</span> SELL</button>
-</div>
-</div>
-<script>
-const coins=[
-{id:'bitcoin',sym:'BTC',name:'Bitcoin',color:'#f7931a',mcap:'$940B'},
-{id:'ethereum',sym:'ETH',name:'Ethereum',color:'#627eea',mcap:'$178B'},
-{id:'binancecoin',sym:'BNB',name:'BNB',color:'#111',mcap:'$58B'},
-{id:'solana',sym:'SOL',name:'Solana',color:'#9945ff',mcap:'$34B'},
-{id:'pax-gold',sym:'GOLD',name:'Gold',color:'#d4af37',mcap:'Gold Price'}
-];
-let chartInst,currentCoin=null;
-async function loadPrices(){
-try{
-const ids=coins.map(c=>c.id).join(',');
-const res=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
-const data=await res.json();
-let html='';
-coins.forEach(c=>{
-const p=data[c.id]; if(!p) return;
-const price=p.usd; const change=p.usd_24h_change?.toFixed(2)||'0.00';
-const cls=change>=0?'pos':'neg';
-html+=`<div class="coin" onclick="openDetail('${c.id}','${c.sym}')">
-<div class="coin-left"><div class="icon" style="background:${c.color}">${c.sym[0]}</div>
-<div><b>${c.sym}</b><div class="mcap">${c.mcap}</div></div></div>
-<div class="price"><b>$${price.toLocaleString()}</b><span class="${cls}">${change>=0?'+':''}${change}%</span></div></div>`;
-});
-document.getElementById('list').innerHTML=html;
-document.getElementById('totalUsd').textContent='$'+(data.bitcoin.usd*0.001).toFixed(2);
-document.getElementById('balUsd').textContent='$'+(data.bitcoin.usd*0.001).toFixed(2);
-document.getElementById('balNgn').textContent='₦ '+Math.round(data.bitcoin.usd*0.001*1650).toLocaleString();
-}catch(e){document.getElementById('list').innerHTML='Failed check internet';}
-}
-async function openDetail(id,sym){
-currentCoin={id,sym};
-document.getElementById('detail').style.display='flex';
-document.getElementById('dName').textContent=sym;
-document.getElementById('dPrice').textContent='Loading...';
-try{
-const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=7`);
-const data=await res.json();
-const prices=data.prices;
-const labels=prices.map(p=>new Date(p[0]).toLocaleDateString());
-const values=prices.map(p=>p[1]);
-document.getElementById('dPrice').textContent='$'+values[values.length-1].toFixed(2);
-if(chartInst) chartInst.destroy();
-chartInst=new Chart(document.getElementById('chart'),{type:'line',data:{labels,datasets:[{data:values,borderColor:'#16a34a',tension:0.4,pointRadius:0,borderWidth:2}]},options:{plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}},responsive:true,maintainAspectRatio:false}});
-}catch{}
-}
-function closeDetail(){document.getElementById('detail').style.display='none';}
-function trade(t){alert(t+' '+currentCoin.sym+' - Firebase next');}
-loadPrices(); setInterval(loadPrices,60000);
-</script>
 </body>
 </html>
