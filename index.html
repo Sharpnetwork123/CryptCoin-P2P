@@ -116,7 +116,15 @@ body{background:#f8f9fb} #authScreen{position:fixed;inset:0;background:#fff;disp
 <h2>CryptCoin P2P</h2><p style="color:#666;margin:8px 0">Register with Email OTP - Stage 2</p>
 <input id="name" placeholder="Full Name">
 <input id="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password (6+ chars)">
+<div style="position:relative">
+  <input id="authPass" type="password" placeholder="Password (8+ chars)" style="padding-right:40px">
+  <span onclick="togglePass('authPass',this)" style="position:absolute;right:10px;top:10px;cursor:pointer">👁️</span>
+</div>
+<div style="position:relative;margin-top:10px" id="confirmBox">
+  <input id="authConfirmPass" type="password" placeholder="Confirm Password" style="padding-right:40px">
+  <span onclick="togglePass('authConfirmPass',this)" style="position:absolute;right:10px;top:10px;cursor:pointer">👁️</span>
+</div>
+<p id="passMatch" style="font-size:12px;margin-top:5px"></p>
 <div style="display:flex;gap:8px"><input id="otp" placeholder="OTP code" style="flex:1"><button class="otpBtn" onclick="sendOTP()" style="width:100px">Send OTP</button></div>
 <button class="primary" onclick="register()">Register + OTP Verify</button>
 <button class="secondary" onclick="login()">Already have account? Login</button>
