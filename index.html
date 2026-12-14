@@ -59,6 +59,9 @@ onAuthStateChanged(auth, async(user)=>{
  const d=snap.val();
  document.getElementById('userName').textContent=d.name||d.email;
  document.getElementById('isAdminBadge').style.display=d.isAdmin?'block':'none';
+document.querySelector('button[onclick="switchTab(\'admin\')"]').style.display=d.isAdmin?'block':'none';
+document.getElementById('adminTotal').parentElement.style.display=d.isAdmin?'block':'none';
+document.getElementById('adminStats').style.display=d.isAdmin?'block':'none';
  onValue(uref,(s)=>{ const x=s.val(); document.getElementById('totalUsd').textContent='$'+(x.balanceUsd||0).toFixed(2); document.getElementById('balUsd').textContent='$'+(x.balanceUsd||0).toFixed(2); document.getElementById('balNgn').textContent='₦ '+Math.round((x.balanceUsd||0)*1660).toLocaleString(); renderWallets(x.wallets||{}); });
  onValue(ref(db,'transactions/'+uid),(s)=>{ renderTx(s.val()||{}); });
  onValue(ref(db,'orders/'+uid),(s)=>{ renderOrders(s.val()||{}); });
