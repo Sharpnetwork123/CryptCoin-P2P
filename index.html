@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CryptCoin P2P - Real Wallet</title>
+<title>CryptCoin P2P Stage 2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, onValue, set, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, get, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDuPHOVycB7_Wj7EIyqxwg_I68hvHBxS3g",
@@ -22,117 +22,125 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const ADMIN_EMAIL = "sharpnetwork123@gmail.com";
+let currentUser=null, uid=null, coinsData={};
+const coins=[{id:'bitcoin',sym:'BTC'},{id:'ethereum',sym:'ETH'},{id:'binancecoin',sym:'BNB'},{id:'solana',sym:'SOL'},{id:'pax-gold',sym:'GOLD'}];
 
-let uid=null, coinsData={};
-const coins=[
-{id:'bitcoin',sym:'BTC',name:'Bitcoin',color:'#f7931a'},
-{id:'ethereum',sym:'ETH',name:'Ethereum',color:'#627eea'},
-{id:'binancecoin',sym:'BNB',name:'BNB',color:'#111'},
-{id:'solana',sym:'SOL',name:'Solana',color:'#9945ff'},
-{id:'pax-gold',sym:'GOLD',name:'Gold',color:'#d4af37'}
-];
-
-signInAnonymously(auth);
-onAuthStateChanged(auth, async (user)=>{
- if(!user) return; uid=user.uid;
- const uref=ref(db,'users/'+uid);
- const snap=await get(uref);
- if(!snap.exists()){
-   await set(uref,{ balanceUsd:0, wallets:{BTC:0,ETH:0,BNB:0,SOL:0,GOLD:0}, created:Date.now() });
- }
- onValue(uref,(s)=>{
-   const d=s.val(); if(!d) return;
-   document.getElementById('totalUsd').textContent='$'+(d.balanceUsd||0).toFixed(2);
-   document.getElementById('balUsd').textContent='$'+(d.balanceUsd||0).toFixed(2);
-   document.getElementById('balNgn').textContent='₦ '+Math.round((d.balanceUsd||0)*1660).toLocaleString();
- });
+function genOTP(){return Math.floor(100000+Math.random()*900000).toString();}
+window.sendOTP=async()=>{
+ const email=document.getElementById('email').value.trim();
+ if(!email) return alert('Enter email');
+ const otp=genOTP();
+ await set(ref(db,'otps/'+btoa(email)),{otp,time:Date.now()});
+ alert('Your OTP (Demo - check console, later we send real email): '+otp+' \nCopy and paste for OTP box. For real email sending we go add EmailJS next.');
+ document.getElementById('otp').value=otp;
+};
+window.register=async()=>{
+ const email=document.getElementById('email').value, pass=document.getElementById('pass').value, name=document.getElementById('name').value, otpIn=document.getElementById('otp').value;
+ const otpRef=ref(db,'otps/'+btoa(email)); const s=await get(otpRef); if(!s.exists()||s.val().otp!==otpIn) return alert('Invalid OTP - click Send OTP');
+ try{
+  const cred=await createUserWithEmailAndPassword(auth,email,pass);
+  uid=cred.user.uid;
+  await set(ref(db,'users/'+uid),{name,email,balanceUsd:0,wallets:{BTC:0,ETH:0,BNB:0,SOL:0,GOLD:0},isAdmin:email===ADMIN_EMAIL,created:Date.now()});
+  await set(ref(db,'adminWallet'),{totalFees:0,users:0});
+  alert('Registered!'); location.reload();
+ }catch(e){alert(e.message)}
+};
+window.login=async()=>{
+ const email=document.getElementById('email').value, pass=document.getElementById('pass').value;
+ try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){alert(e.message)}
+};
+onAuthStateChanged(auth, async(user)=>{
+ if(!user){ document.getElementById('authScreen').style.display='flex'; document.getElementById('appScreen').style.display='none'; return; }
+ currentUser=user; uid=user.uid;
+ document.getElementById('authScreen').style.display='none'; document.getElementById('appScreen').style.display='flex';
+ const uref=ref(db,'users/'+uid); const snap=await get(uref);
+ if(!snap.exists()) return;
+ const d=snap.val();
+ document.getElementById('userName').textContent=d.name||d.email;
+ document.getElementById('isAdminBadge').style.display=d.isAdmin?'block':'none';
+ onValue(uref,(s)=>{ const x=s.val(); document.getElementById('totalUsd').textContent='$'+(x.balanceUsd||0).toFixed(2); document.getElementById('balUsd').textContent='$'+(x.balanceUsd||0).toFixed(2); document.getElementById('balNgn').textContent='₦ '+Math.round((x.balanceUsd||0)*1660).toLocaleString(); renderWallets(x.wallets||{}); });
+ onValue(ref(db,'transactions/'+uid),(s)=>{ renderTx(s.val()||{}); });
+ onValue(ref(db,'orders/'+uid),(s)=>{ renderOrders(s.val()||{}); });
+ if(d.isAdmin){ onValue(ref(db,'users'),(s)=>{ document.getElementById('adminStats').textContent='Total Users: '+Object.keys(s.val()||{}).length; renderAdminUsers(s.val()||{}); }); onValue(ref(db,'adminWallet'),(s)=>{ const a=s.val()||{totalFees:0}; document.getElementById('adminTotal').textContent='$'+(a.totalFees||0).toFixed(2); }); }
+ loadPrices();
 });
-
-window.loadPrices=async()=>{
- try{
-  const ids=coins.map(c=>c.id).join(',');
-  const res=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
-  const data=await res.json(); coinsData=data;
-  let html='';
-  coins.forEach(c=>{
-    const p=data[c.id]; if(!p) return;
-    const price=p.usd; const change=p.usd_24h_change?.toFixed(2)||'0.00';
-    const cls=change>=0?'pos':'neg';
-    html+=`<div class="coin" onclick="openDetail('${c.id}','${c.sym}')">
-    <div class="coin-left"><div class="icon" style="background:${c.color}">${c.sym[0]}</div>
-    <div><b>${c.sym}</b><div class="mcap">Live</div></div></div>
-    <div class="price"><b>$${price.toLocaleString()}</b><span class="${cls}">${change>=0?'+':''}${change}%</span></div></div>`;
-  });
-  document.getElementById('list').innerHTML=html;
- }catch(e){ document.getElementById('list').innerHTML='Check internet';}
-}
-
-window.openDetail=async(id,sym)=>{
- window.currentSym=sym; window.currentId=id;
- document.getElementById('detail').style.display='flex';
- document.getElementById('dName').textContent=sym;
- const price=coinsData[id]?.usd||0;
- document.getElementById('dPrice').textContent='$'+price.toLocaleString();
- try{
-  const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=7`);
-  const data=await res.json();
-  const prices=data.prices; const labels=prices.map(p=>new Date(p[0]).toLocaleDateString()); const values=prices.map(p=>p[1]);
-  if(window.chartInst) window.chartInst.destroy();
-  window.chartInst=new Chart(document.getElementById('chart'),{type:'line',data:{labels,datasets:[{data:values,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,0.1)',fill:true,tension:0.4}]},options:{plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
- }catch{}
-}
+window.logout=()=>signOut(auth).then(()=>location.reload());
+window.renderWallets=(w)=>{ let h=''; Object.keys(w).forEach(k=>{ h+=`<div class="walletRow"><b>${k}</b><span>${w[k]}</span></div>`; }); document.getElementById('walletsList').innerHTML=h||'No assets yet'; };
+window.renderTx=(tx)=>{ let h=''; Object.values(tx).reverse().slice(0,20).forEach(t=>{ h+=`<div class="txRow"><div><b>${t.type} ${t.coin}</b><br><small>${new Date(t.time).toLocaleString()}</small></div><b>${t.type==='BUY'?'-':'+'}$${t.usd}</b></div>`; }); document.getElementById('txList').innerHTML=h||'No transactions'; };
+window.renderOrders=(o)=>{ let h=''; Object.values(o).reverse().forEach(ord=>{ h+=`<div class="txRow"><div><b>${ord.type} ${ord.coin} - ${ord.status}</b><br><small>${ord.qty} ${ord.coin} @ $${ord.price}</small></div><span>${ord.status}</span></div>`; }); document.getElementById('orderList').innerHTML=h||'No orders'; };
+window.renderAdminUsers=(users)=>{ let h=''; Object.values(users).forEach(u=>{ h+=`<div class="txRow"><div><b>${u.name}</b><br><small>${u.email} - $${u.balanceUsd||0}</small></div><b>${u.isAdmin?'ADMIN':''}</b></div>`; }); document.getElementById('adminUsers').innerHTML=h; };
+window.loadPrices=async()=>{ try{ const ids=coins.map(c=>c.id).join(','); const res=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`); const data=await res.json(); coinsData=data; let html=''; coins.forEach(c=>{ const p=data[c.id]; if(!p) return; const price=p.usd; const change=p.usd_24h_change?.toFixed(2)||'0'; const cls=change>=0?'pos':'neg'; html+=`<div class="coin" onclick="openDetail('${c.id}','${c.sym}')"><div class="coin-left"><div class="icon">${c.sym[0]}</div><div><b>${c.sym}</b></div></div><div class="price"><b>$${price.toLocaleString()}</b><span class="${cls}">${change}%</span></div></div>`; }); document.getElementById('list').innerHTML=html; }catch{} };
+window.openDetail=async(id,sym)=>{ window.curSym=sym; window.curId=id; document.getElementById('detail').style.display='flex'; document.getElementById('dName').textContent=sym; const p=coinsData[id]?.usd||0; document.getElementById('dPrice').textContent='$'+p.toLocaleString(); try{ const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=7`); const data=await res.json(); const vals=data.prices.map(x=>x[1]); const labs=data.prices.map(x=>new Date(x[0]).toLocaleDateString()); if(window.chartInst) window.chartInst.destroy(); window.chartInst=new Chart(document.getElementById('chart'),{type:'line',data:{labels:labs,datasets:[{data:vals,borderColor:'#16a34a',tension:0.4}]},options:{plugins:{legend:{display:false}}}}); }catch{} };
 window.closeDetail=()=>document.getElementById('detail').style.display='none';
-window.trade=async(t)=>{
- if(!uid) return alert('Login...');
- const price=coinsData[window.currentId]?.usd; if(!price) return;
- const amount=prompt(`How much USD you wan ${t} ${window.currentSym}? Current price $${price}\nExample: 10`);
- if(!amount||isNaN(amount)) return;
- const usd=parseFloat(amount); const qty=usd/price;
- const uref=ref(db,'users/'+uid); const snap=await get(uref); const d=snap.val();
- let bal=d.balanceUsd||0; let wallets=d.wallets||{};
- if(t==='BUY'){
-   if(bal<usd && bal!==0){ if(!confirm(`You get $${bal} only. You wan buy with all?`)) return; }
-   if(bal===0){ alert('Demo: Since na new user with $0, I go give you $100 test to buy! Go Firebase Console later reset.'); bal=100; }
-   bal-=usd; wallets[window.currentSym]=(wallets[window.currentSym]||0)+qty;
- }else{
-   const have=wallets[window.currentSym]||0; if(have<qty) return alert(`You no get enough ${window.currentSym}. You get ${have}`);
-   wallets[window.currentSym]-=qty; bal+=usd;
- }
- await update(uref,{balanceUsd:bal,wallets}); alert(`${t} success! ${qty} ${window.currentSym}`);
-}
-window.onload=()=>{ loadPrices(); setInterval(loadPrices,60000); }
+window.trade=async(type)=>{
+ const price=coinsData[window.curId]?.usd; if(!price) return; const usdStr=prompt(`How much USD to ${type} ${window.curSym}?`); if(!usdStr) return; const usd=parseFloat(usdStr); const qty=usd/price; const uref=ref(db,'users/'+uid); const snap=await get(uref); const d=snap.val(); let bal=d.balanceUsd||0; let wallets=d.wallets||{}; if(type==='BUY'){ if(bal===0&&d.email!==ADMIN_EMAIL){ bal=100; alert('New user bonus $100 for testing!'); } if(bal<usd) return alert('Insufficient USD'); bal-=usd; wallets[window.curSym]=(wallets[window.curSym]||0)+qty; }else{ if((wallets[window.curSym]||0)<qty) return alert('Not enough '+window.curSym); wallets[window.curSym]-=qty; bal+=usd; } await update(uref,{balanceUsd:bal,wallets}); const txRef=push(ref(db,'transactions/'+uid)); await set(txRef,{type,coin:window.curSym,qty,usd,price,time:Date.now()}); const ordRef=push(ref(db,'orders/'+uid)); await set(ordRef,{type,coin:window.curSym,qty,usd,price,status:'Completed',time:Date.now()}); const adminRef=ref(db,'adminWallet'); const aSnap=await get(adminRef); const a=aSnap.val()||{totalFees:0}; await update(adminRef,{totalFees:(a.totalFees||0)+(usd*0.01)}); alert(type+' success!'); };
+window.switchTab=(t)=>{ document.querySelectorAll('.tabContent').forEach(x=>x.style.display='none'); document.getElementById('tab-'+t).style.display='block'; };
 </script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto}
-body{background:#f8f9fb;color:#111}
-.header{background:#fff;padding:16px;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
-.total{font-size:14px;color:#666}.amount{font-size:28px;font-weight:800;margin:4px 0}
-.dual{display:flex;gap:12px;margin-top:8px}.dual div{background:#eef2ff;padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px}
-.watch{padding:16px}.watch h3{font-size:18px;margin-bottom:12px}
-.coin{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
-.coin-left{display:flex;align-items:center;gap:12px}.icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px}
-.price{text-align:right}.price b{font-size:16px;display:block}.price span{font-size:13px}.neg{color:#e11d48}.pos{color:#16a34a}.mcap{font-size:12px;color:#888}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#f8f9fb} #authScreen{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;padding:24px;z-index:200}
+#authScreen input{width:100%;height:48px;border:1px solid #ddd;border-radius:12px;padding:0 14px;margin:8px 0}
+#authScreen button{height:48px;border-radius:12px;border:none;font-weight:700;margin:6px 0;cursor:pointer}
+.primary{background:#111;color:#fff} .secondary{background:#f3f4f6} .otpBtn{background:#eef2ff;color:#4338ca}
+#appScreen{display:none;flex-direction:column;min-height:100vh}
+.header{background:#fff;padding:16px;border-bottom:1px solid #eee}
+.amount{font-size:28px;font-weight:800}
+.walletRow,.txRow{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #f0f0f0}
+.coin{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;cursor:pointer}
+.icon{width:40px;height:40px;background:#111;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.tabs{display:flex;gap:8px;padding:12px;background:#fff;overflow:auto}
+.tabs button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;white-space:nowrap}
+.tabContent{display:none;padding:16px}
 .detail{position:fixed;inset:0;background:#fff;z-index:100;display:none;flex-direction:column}
-.detail-top{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee}
-.detail-top button{border:none;background:#f3f4f6;width:36px;height:36px;border-radius:50%;font-size:18px}
-.chartWrap{padding:16px;flex:1}
-.bigBtns{position:fixed;bottom:0;left:0;right:0;padding:16px;display:flex;gap:14px;background:#fff;border-top:1px solid #eee}
-.bigBtn{flex:1;height:56px;border-radius:30px;border:none;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.buy{background:#15803d;color:#fff}.sell{background:#16a34a;color:#fff}
+.bigBtns{position:fixed;bottom:0;left:0;right:0;padding:16px;display:flex;gap:12px;background:#fff}
+.bigBtn{flex:1;height:52px;border-radius:30px;border:none;font-weight:800;color:#fff}
+.buy{background:#15803d} .sell{background:#16a34a}
+.pos{color:green} .neg{color:red}
 </style>
 </head>
 <body>
-<div class="header">
-<div class="total">Total Balance (Real Firebase)</div>
-<div class="amount" id="totalUsd">$0.00</div>
-<div class="dual"><div id="balNgn">₦ 0</div><div id="balUsd">$ 0.00</div></div>
-<div style="margin-top:10px;font-size:12px;color:#16a34a">● Connected to sharpnetwork-p2p Firebase - Live wallet</div>
+<div id="authScreen">
+<h2>CryptCoin P2P</h2><p style="color:#666;margin:8px 0">Register with Email OTP - Stage 2</p>
+<input id="name" placeholder="Full Name">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (6+ chars)">
+<div style="display:flex;gap:8px"><input id="otp" placeholder="OTP code" style="flex:1"><button class="otpBtn" onclick="sendOTP()" style="width:100px">Send OTP</button></div>
+<button class="primary" onclick="register()">Register + OTP Verify</button>
+<button class="secondary" onclick="login()">Already have account? Login</button>
+<small style="margin-top:12px;color:#888">Admin email: sharpnetwork123@gmail.com go see Admin Wallet</small>
 </div>
-<div class="watch"><h3>Trending <span style="color:#888">›</span></h3><div id="list">Loading live prices...</div></div>
+
+<div id="appScreen">
+<div class="header">
+<div style="display:flex;justify-content:space-between"><b id="userName"></b><button onclick="logout()" style="border:none;background:#f3f4f6;padding:6px 12px;border-radius:20px">Logout</button></div>
+<div id="isAdminBadge" style="display:none;background:#fef3c7;padding:6px 10px;border-radius:8px;margin:8px 0;font-size:12px">ADMIN MODE - You see all wallets</div>
+<div style="font-size:13px;color:#666">Total Balance</div>
+<div class="amount" id="totalUsd">$0.00</div>
+<div style="display:flex;gap:8px;margin-top:8px"><div id="balNgn" style="background:#eef2ff;padding:6px 10px;border-radius:10px">₦ 0</div><div id="balUsd" style="background:#eef2ff;padding:6px 10px;border-radius:10px">$ 0.00</div></div>
+<div id="adminStats" style="margin-top:8px;font-size:13px"></div>
+<div>Admin Wallet: <b id="adminTotal">$0.00 fees</b></div>
+</div>
+
+<div class="tabs">
+<button onclick="switchTab('market')">Market</button>
+<button onclick="switchTab('wallets')">My Wallets</button>
+<button onclick="switchTab('orders')">Orders</button>
+<button onclick="switchTab('tx')">Transactions</button>
+<button onclick="switchTab('admin')">Admin</button>
+</div>
+
+<div id="tab-market" class="tabContent" style="display:block"><h3>Trending</h3><div id="list">Loading...</div></div>
+<div id="tab-wallets" class="tabContent"><h3>Customer Wallets</h3><div id="walletsList"></div></div>
+<div id="tab-orders" class="tabContent"><h3>Order History</h3><div id="orderList"></div></div>
+<div id="tab-tx" class="tabContent"><h3>Transaction History</h3><div id="txList"></div></div>
+<div id="tab-admin" class="tabContent"><h3>Admin Wallet + All Users</h3><div id="adminUsers"></div></div>
+
 <div class="detail" id="detail">
-<div class="detail-top"><button onclick="closeDetail()">←</button><b id="dName">BTC</b><span id="dPrice" style="margin-left:auto;font-weight:700"></span></div>
-<div class="chartWrap"><canvas id="chart"></canvas><div style="margin-top:12px;color:#666;font-size:13px">Live chart - 7 days - Real Firebase buy/sell</div></div>
-<div class="bigBtns"><button class="bigBtn buy" onclick="trade('BUY')"><span>↗</span> BUY</button><button class="bigBtn sell" onclick="trade('SELL')"><span>↘</span> SELL</button></div>
+<div style="padding:16px;display:flex;gap:12px;border-bottom:1px solid #eee"><button onclick="closeDetail()">←</button><b id="dName"></b><span id="dPrice" style="margin-left:auto"></span></div>
+<div style="padding:16px;flex:1"><canvas id="chart"></canvas></div>
+<div class="bigBtns"><button class="bigBtn buy" onclick="trade('BUY')">BUY</button><button class="bigBtn sell" onclick="trade('SELL')">SELL</button></div>
+</div>
 </div>
 </body>
 </html>
