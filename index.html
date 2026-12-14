@@ -82,6 +82,20 @@ window.renderWallets=(w)=>{ let h=''; Object.keys(w).forEach(k=>{ h+=`<div class
 window.renderTx=(tx)=>{ let h=''; Object.values(tx).reverse().slice(0,20).forEach(t=>{ h+=`<div class="txRow"><div><b>${t.type} ${t.coin}</b><br><small>${new Date(t.time).toLocaleString()}</small></div><b>${t.type==='BUY'?'-':'+'}$${t.usd}</b></div>`; }); document.getElementById('txList').innerHTML=h||'No transactions'; };
 window.renderOrders=(o)=>{ let h=''; Object.values(o).reverse().forEach(ord=>{ h+=`<div class="txRow"><div><b>${ord.type} ${ord.coin} - ${ord.status}</b><br><small>${ord.qty} ${ord.coin} @ $${ord.price}</small></div><span>${ord.status}</span></div>`; }); document.getElementById('orderList').innerHTML=h||'No orders'; };
 window.renderAdminUsers=(users)=>{ let h=''; Object.values(users).forEach(u=>{ h+=`<div class="txRow"><div><b>${u.name}</b><br><small>${u.email} - $${u.balanceUsd||0}</small></div><b>${u.isAdmin?'ADMIN':''}</b></div>`; }); document.getElementById('adminUsers').innerHTML=h; };
+  window.togglePassPro=(id,btn)=>{
+  const input=document.getElementById(id);
+  const open=btn.querySelector('.eye-open');
+  const close=btn.querySelector('.eye-close');
+  if(input.type==="password"){
+    input.type="text";
+    open.style.display="none";
+    close.style.display="block";
+  }else{
+    input.type="password";
+    open.style.display="block";
+    close.style.display="none";
+  }
+};
 window.loadPrices=async()=>{ try{ const ids=coins.map(c=>c.id).join(','); const res=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`); const data=await res.json(); coinsData=data; let html=''; coins.forEach(c=>{ const p=data[c.id]; if(!p) return; const price=p.usd; const change=p.usd_24h_change?.toFixed(2)||'0'; const cls=change>=0?'pos':'neg'; html+=`<div class="coin" onclick="openDetail('${c.id}','${c.sym}')"><div class="coin-left"><div class="icon">${c.sym[0]}</div><div><b>${c.sym}</b></div></div><div class="price"><b>$${price.toLocaleString()}</b><span class="${cls}">${change}%</span></div></div>`; }); document.getElementById('list').innerHTML=html; }catch{} };
 window.openDetail=async(id,sym)=>{ window.curSym=sym; window.curId=id; document.getElementById('detail').style.display='flex'; document.getElementById('dName').textContent=sym; const p=coinsData[id]?.usd||0; document.getElementById('dPrice').textContent='$'+p.toLocaleString(); try{ const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=7`); const data=await res.json(); const vals=data.prices.map(x=>x[1]); const labs=data.prices.map(x=>new Date(x[0]).toLocaleDateString()); if(window.chartInst) window.chartInst.destroy(); window.chartInst=new Chart(document.getElementById('chart'),{type:'line',data:{labels:labs,datasets:[{data:vals,borderColor:'#16a34a',tension:0.4}]},options:{plugins:{legend:{display:false}}}}); }catch{} };
 window.closeDetail=()=>document.getElementById('detail').style.display='none';
